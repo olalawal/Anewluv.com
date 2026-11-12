@@ -72,9 +72,16 @@ for (const profile of profiles) {
     // The phone cookie banner sits at the end of the page; start from the top.
     await page.evaluate(() => window.scrollTo(0, 0));
     await pause(1600);
+    // On a phone, Join is pressed where a person would: the bar at the bottom of the
+    // screen while it shows (clicking the form's own button would scroll the page to it).
+    const pressJoin = async () => {
+      const bar = page.locator(".waitlist-stickybar.is-shown button");
+      if (await bar.isVisible().catch(() => false)) await bar.click();
+      else await page.getByRole("button", { name: "Join the waitlist" }).click();
+    };
     if (index === 0) {
       // Show the error state once: pressing Join with no email names the field.
-      await page.getByRole("button", { name: "Join the waitlist" }).click();
+      await pressJoin();
       await page.locator(".waitlist-field-error").waitFor();
       await pause(1400);
     }
@@ -95,15 +102,13 @@ for (const profile of profiles) {
     await page.locator('input[name="adult_confirmed"]').check();
     await pause(500);
 
-    const submit = page.getByRole("button", { name: "Join the waitlist" });
-    await submit.scrollIntoViewIfNeeded();
     await pause(500);
     // The page heading changes on success.
     const success = page.getByRole("heading", { level: 1, name: "You're on the list." });
     // The button is always enabled; if the security check has no token yet
     // the page says so, and the click is repeated once it is ready.
     for (let attempt = 0; attempt < 10; attempt += 1) {
-      await submit.click();
+      await pressJoin();
       const done = await success.waitFor({ timeout: 2500 }).then(() => true, () => false);
       if (done) break;
     }

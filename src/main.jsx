@@ -2987,6 +2987,12 @@ function WaitlistDone({ citySlug, onAnother }) {
           </span>
         </div>
       </div>
+      {/* What happens next, so nobody waits on this page for an email. */}
+      <ol className="waitlist-next">
+        <li>We count sign-ups in {named ? keepCityTogether(city.label) : "your city"}.</li>
+        <li>When enough people join, we open there.</li>
+        <li>You get one email that day. Nothing before.</li>
+      </ol>
       <button className="waitlist-another" type="button" onClick={onAnother}>
         Sign up someone else
       </button>
@@ -3432,6 +3438,7 @@ function WaitlistPage() {
           <button form="waitlist-form" tabIndex={-1} type="submit">
             Join the waitlist
           </button>
+          <p>Free. One email when your city opens.</p>
         </div>
       )}
     </main>
