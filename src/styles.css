@@ -8873,3 +8873,536 @@ html[data-theme="dark"] .waitlist-page.look-c .waitlist-city-line {
     animation: none !important;
   }
 }
+
+/* ==== Look D, concept 3 "Bold" (#520): one large line over a full-bleed photo with
+   a clean vertical overlay (no side blend), the pilot cities as lit chips, one field
+   and one button on the first phone screen. Reached only by ?look=d. ==== */
+body:has(.look-d) .site-header.slim {
+  --ink: #1f1722;
+  --line: rgba(31, 23, 34, 0.14);
+  border-bottom: 1px solid rgba(31, 23, 34, 0.14);
+  background: #fffafd;
+  color: #1f1722;
+  min-height: 65px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body:has(.look-d) .site-header.slim .brand-mark {
+  width: 38px;
+  height: 34px;
+}
+
+body:has(.look-d) .site-header.slim .brand span {
+  font-size: 18px;
+}
+
+.waitlist-page.look-d {
+  background: #140810;
+}
+
+.look-d .waitlist-section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 18px;
+  max-width: none;
+  min-height: calc(100svh - 65px);
+  margin: 0;
+  padding: 0 20px 20px;
+  overflow: hidden;
+  background: #140810;
+  color: #fff8fb;
+}
+
+.look-d .waitlist-bold-photo,
+.look-d .waitlist-section::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 430px;
+  transition: height 0.32s ease;
+}
+
+.look-d .waitlist-bold-photo {
+  z-index: 0;
+  object-fit: cover;
+  object-position: 50% 30%;
+  background: #2a1622;
+}
+
+.look-d .waitlist-section::before {
+  content: "";
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(20, 8, 16, 0) 0%, rgba(20, 8, 16, 0.12) 30%, rgba(20, 8, 16, 0.7) 58%, rgba(20, 8, 16, 0.94) 82%, #140810 100%);
+}
+
+.look-d .waitlist-bold,
+.look-d .waitlist-section .waitlist-card {
+  position: relative;
+  z-index: 2;
+}
+
+.look-d .waitlist-intro,
+.look-d .waitlist-points,
+.look-d .waitlist-chips.is-city,
+.look-d .waitlist-city-line {
+  display: none !important;
+}
+
+.waitlist-bold-kicker {
+  margin: 0 0 8px;
+  color: #f6c4d8;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(20, 8, 16, 0.6);
+}
+
+.waitlist-bold-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.waitlist-bold-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  border: 1.5px solid rgba(255, 248, 251, 0.55);
+  border-radius: 18px;
+  padding: 0 14px;
+  background: rgba(20, 8, 16, 0.35);
+  color: #fff8fb;
+  font: 700 14px/1 Manrope, ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.waitlist-bold-chips button.is-else {
+  border-style: dashed;
+}
+
+.waitlist-bold-chips button[aria-pressed="true"] {
+  border-color: #e8327c;
+  background: #e8327c;
+}
+
+.waitlist-bold-chips button i {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.waitlist-bold-chips button i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #fff;
+  animation: waitlistBoldPulse 1.6s ease-out infinite;
+}
+
+.waitlist-bold-cities .waitlist-field-error {
+  margin-top: 6px;
+  color: #ffb3cf;
+}
+
+.waitlist-bold h1 {
+  margin: 16px 0 0;
+  color: #fff8fb;
+  font: 400 54px/0.95 "DM Serif Display", Georgia, serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.waitlist-bold h1 span {
+  display: inline-block;
+  animation: waitlistBoldWord 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.waitlist-bold h1 span.is-city {
+  color: #ff86b5;
+  font-style: italic;
+}
+
+.waitlist-bold-lead {
+  max-width: 32ch;
+  margin: 12px 0 0;
+  color: #eedbe5;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.waitlist-bold-promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waitlist-bold-promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #eedbe5;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.waitlist-bold-promises li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #e8327c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4L18 8' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
+}
+
+@keyframes waitlistBoldWord {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes waitlistBoldPulse {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+@keyframes waitlistBoldDraw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* The form on the dark stage (phones and tablets). */
+@media (max-width: 980px) {
+  .look-d .waitlist-section .waitlist-card {
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: #fff8fb;
+  }
+
+  .look-d .waitlist-card form {
+    gap: 12px;
+    padding: 0;
+    background: none;
+  }
+
+  .look-d .waitlist-card .waitlist-step.is-contact > label {
+    font-size: 0;
+  }
+
+  .look-d .waitlist-card input[type="email"] {
+    min-height: 56px;
+    border: 0;
+    border-radius: 14px;
+    padding: 0 16px;
+    background: #fff;
+    color: #1f1722;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .look-d .waitlist-card input[type="email"]::placeholder {
+    color: #7a6a74;
+  }
+
+  .look-d .waitlist-card .waitlist-field-error {
+    margin-top: 6px;
+    color: #ffb3cf;
+    font-size: 13px;
+  }
+
+  .look-d .waitlist-card .waitlist-continue,
+  .look-d .waitlist-card form > button[type="submit"] {
+    min-height: 56px;
+    border-radius: 14px;
+    background: #e8327c;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(232, 50, 124, 0.35);
+  }
+
+  .look-d .waitlist-card .form-note {
+    margin: 0;
+    color: #cbb6c2;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .look-d .waitlist-card .form-note a {
+    color: #ff9cc2;
+  }
+
+  .look-d .waitlist-chips legend,
+  .look-d .waitlist-card .checkbox-row,
+  .look-d .waitlist-step-summary {
+    color: #fff8fb;
+  }
+
+  .look-d .waitlist-chip span {
+    min-height: 44px;
+    border: 1.5px solid rgba(255, 248, 251, 0.42);
+    background: rgba(255, 248, 251, 0.06);
+    color: #fff8fb;
+    font-size: 15px;
+  }
+
+  .look-d .waitlist-chip input:checked + span {
+    border-color: #e8327c;
+    background: #e8327c;
+    color: #fff;
+  }
+
+  .look-d .waitlist-card .checkbox-row {
+    min-height: 52px;
+    border: 1.5px solid rgba(255, 248, 251, 0.3);
+    border-radius: 14px;
+    padding: 0 14px;
+    background: rgba(255, 248, 251, 0.06);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .look-d .waitlist-card .checkbox-row input[type="checkbox"] {
+    width: 26px;
+    height: 26px;
+    accent-color: #e8327c;
+  }
+
+  .look-d .waitlist-step-summary {
+    border-radius: 14px;
+    background: rgba(255, 248, 251, 0.1);
+  }
+
+  .look-d .waitlist-step-summary > span > span {
+    color: #d9c4cf;
+  }
+
+  .look-d .waitlist-step-summary button {
+    color: #ff9cc2;
+  }
+
+  .look-d .waitlist-step-label {
+    color: #f6c4d8 !important;
+  }
+
+  .look-d.is-stepped:not(.is-joined) .waitlist-card form::before {
+    content: "";
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(#e8327c, #e8327c) left / 50% 100% no-repeat, rgba(255, 248, 251, 0.2);
+    transition: background-size 0.22s ease-out;
+  }
+
+  .look-d.is-stepped.is-step-about:not(.is-joined) .waitlist-card form::before {
+    background-size: 100% 100%;
+  }
+
+  /* Step 2: the photo steps back to a band; the questions take the screen. */
+  .look-d.is-step-about:not(.is-joined) .waitlist-section {
+    justify-content: flex-start;
+    padding-top: 150px;
+  }
+
+  .look-d.is-step-about:not(.is-joined) .waitlist-bold-photo,
+  .look-d.is-step-about:not(.is-joined) .waitlist-section::before {
+    height: 180px;
+  }
+
+  .look-d.is-step-about:not(.is-joined) .waitlist-bold {
+    display: none;
+  }
+
+  .look-d.is-step-about:not(.is-joined) .waitlist-section .waitlist-card {
+    animation: waitlistStepIn 0.22s ease-out both;
+  }
+
+  .look-d.is-step-about:not(.is-joined) .waitlist-step-label::after {
+    content: "Almost there.";
+    display: block;
+    margin-top: 6px;
+    color: #fff8fb;
+    font: 400 36px/1 "DM Serif Display", Georgia, serif;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Done: the photo comes back as a band; the tick draws once. */
+  .look-d.is-joined .waitlist-section {
+    justify-content: flex-start;
+    padding-top: 220px;
+  }
+
+  .look-d.is-joined .waitlist-bold-photo,
+  .look-d.is-joined .waitlist-section::before {
+    height: 300px;
+  }
+
+  .look-d.is-joined .waitlist-bold h1 {
+    margin-top: 0;
+    font-size: 46px;
+  }
+
+  .look-d .waitlist-done {
+    color: #fff8fb;
+  }
+
+  .look-d .waitlist-done-head h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .look-d .waitlist-share p,
+  .look-d .waitlist-next li {
+    color: #eedbe5;
+  }
+
+  .look-d .waitlist-share-link {
+    border: 1px solid rgba(255, 248, 251, 0.3);
+    background: rgba(255, 248, 251, 0.08);
+    color: #fff8fb;
+    font-size: 14px;
+  }
+
+  .look-d .waitlist-another {
+    color: #ff9cc2;
+    font-size: 14px;
+  }
+}
+
+.look-d .waitlist-done-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #e8327c;
+  box-shadow: 0 0 0 6px rgba(232, 50, 124, 0.25);
+}
+
+.look-d .waitlist-done-icon svg path {
+  stroke-dasharray: 24;
+  animation: waitlistBoldDraw 0.5s 0.15s ease-out both;
+}
+
+@media (min-width: 601px) and (max-width: 980px) {
+  .look-d .waitlist-section > :not(.waitlist-bold-photo) {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
+
+/* Desktop: the photo fills the stage edge to edge under one even overlay; the form
+   is a solid white panel with hard edges. */
+@media (min-width: 981px) {
+  .look-d .waitlist-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    grid-template-areas: "bold card";
+    align-items: end;
+    gap: 64px;
+    min-height: calc(100vh - 65px);
+    padding: 72px 120px;
+  }
+
+  .look-d .waitlist-bold-photo,
+  .look-d .waitlist-section::before,
+  .look-d.is-joined .waitlist-bold-photo,
+  .look-d.is-joined .waitlist-section::before {
+    height: 100%;
+  }
+
+  .look-d .waitlist-bold-photo {
+    object-position: 50% 35%;
+  }
+
+  .look-d .waitlist-section::before {
+    background:
+      linear-gradient(0deg, rgba(20, 8, 16, 0.92) 0%, rgba(20, 8, 16, 0.55) 40%, rgba(20, 8, 16, 0) 70%),
+      rgba(20, 8, 16, 0.36);
+  }
+
+  .look-d .waitlist-bold {
+    grid-area: bold;
+    max-width: 640px;
+  }
+
+  .look-d .waitlist-bold h1 {
+    font-size: 88px;
+  }
+
+  .look-d .waitlist-bold-lead {
+    font-size: 19px;
+  }
+
+  .look-d .waitlist-bold-promises li,
+  .look-d .waitlist-bold-kicker {
+    font-size: 14px;
+  }
+
+  .look-d .waitlist-bold-chips button {
+    min-height: 40px;
+    font-size: 15px;
+  }
+
+  .look-d .waitlist-section .waitlist-card {
+    grid-area: card;
+    align-self: center;
+    border: 0;
+    border-radius: 20px;
+    padding: 28px;
+    background: #fff;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+    color: #1f1722;
+  }
+
+  .look-d .waitlist-chip input:checked + span {
+    border-color: #e8327c;
+    background: #e8327c;
+    color: #fff;
+  }
+
+  .look-d .waitlist-card form > button[type="submit"] {
+    background: #e8327c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waitlist-bold h1 span,
+  .waitlist-bold-chips button i::after,
+  .look-d .waitlist-done-icon svg path,
+  .look-d .waitlist-section .waitlist-card {
+    animation: none !important;
+  }
+
+  .look-d .waitlist-bold-photo,
+  .look-d .waitlist-section::before {
+    transition: none;
+  }
+}

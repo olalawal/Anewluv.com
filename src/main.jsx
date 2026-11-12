@@ -3029,6 +3029,76 @@ function ChoiceChips({ className, error, invalid, legend, name, onChange, option
   );
 }
 
+// Look D ("Bold"): kicker, the pilot cities as chips (the chosen one lit), one large
+// line naming the city, the lead and the three promises. After a sign-up it names
+// the city the person joined.
+function BoldIntro({ city, cityError, joined, onPick }) {
+  const named = city && city.slug !== "other" ? city : null;
+  const name = named ? cityShortName(named) : "";
+  const words = joined
+    ? ["You're", "in,", name ? `${name}.` : "friend."]
+    : [...(name ? [`${name}`] : ["Your", "city"]), "is", "next."];
+  return (
+    <div className="waitlist-bold">
+      {joined ? null : (
+        <div className="waitlist-bold-cities">
+          <p className="waitlist-bold-kicker" id="waitlist-bold-kicker">
+            Opening first in
+          </p>
+          <div aria-labelledby="waitlist-bold-kicker" className="waitlist-bold-chips" role="group">
+            {WAITLIST_PILOT_CITIES.map((option) => (
+              <button
+                aria-pressed={city?.slug === option.slug}
+                key={option.slug}
+                onClick={() => onPick(option.slug)}
+                type="button"
+              >
+                {city?.slug === option.slug ? <i aria-hidden="true" /> : null}
+                {cityShortName(option)}
+              </button>
+            ))}
+            <button
+              aria-pressed={city?.slug === "other"}
+              className="is-else"
+              onClick={() => onPick("other")}
+              type="button"
+            >
+              Somewhere else
+            </button>
+          </div>
+          {cityError}
+        </div>
+      )}
+      <h1 aria-label={words.join(" ")} key={words.join(" ")}>
+        {words.map((word, index) => (
+          <React.Fragment key={`${word}-${index}`}>
+            {index ? " " : null}
+            <span
+              aria-hidden="true"
+              className={word.replace(/[.,]$/, "") === name ? "is-city" : undefined}
+              style={{ animationDelay: `${index * 0.08}s` }}
+            >
+              {word}
+            </span>
+          </React.Fragment>
+        ))}
+      </h1>
+      <p className="waitlist-bold-lead">
+        {joined
+          ? `One email when Anewluv opens${name ? ` in ${name}` : " near you"}. Nothing else.`
+          : "One email the day we open there. Nothing before, nothing else."}
+      </p>
+      {joined ? null : (
+        <ul className="waitlist-bold-promises">
+          <li>One city at a time</li>
+          <li>One email</li>
+          <li>Counts only</li>
+        </ul>
+      )}
+    </div>
+  );
+}
+
 const WAITLIST_IDLE = { status: "idle", citySlug: "", errorMessage: "", errorField: "" };
 // The fields of the first step when the sign-up is split in two (look A, phones).
 const WAITLIST_CONTACT_FIELDS = ["city_slug", "email"];
@@ -3057,7 +3127,13 @@ const WAITLIST_LOOKS = {
     ),
     pin: "",
   },
+  // Concept 3 "Bold": the headline names the chosen city (built in the page).
+  d: { eyebrow: "", headline: "Your city is next.", pin: "" },
 };
+
+// Look D: the pilot cities as lit chips above the headline ("Somewhere else" last).
+const WAITLIST_PILOT_CITIES = WAITLIST_CITIES.filter((city) => city.slug !== "other");
+const cityShortName = (city) => (city?.label || "").split(",")[0];
 
 function WaitlistPage() {
   const params = React.useMemo(() => new URLSearchParams(window.location.search), []);
@@ -3091,7 +3167,7 @@ function WaitlistPage() {
   const [submitState, setSubmitState] = React.useState(WAITLIST_IDLE);
   // Looks A and C on a phone ask in two short steps: city and email, then about you.
   // Wider screens show one form; the step state is then never left at "about".
-  const stepped = look === "a" || look === "c";
+  const stepped = look === "a" || look === "c" || look === "d";
   const [step, setStep] = React.useState("contact");
   // A city that came in the link shows on one line (A and C); Change opens the chips.
   const [cityOpen, setCityOpen] = React.useState(!(presetCity && stepped));
@@ -3218,6 +3294,13 @@ function WaitlistPage() {
   }, []);
 
   const signUpAnother = React.useCallback(() => setSubmitState(WAITLIST_IDLE), []);
+  // Look D: the city chips sit above the headline, outside the form.
+  const pickCity = React.useCallback((slug) => {
+    setForm((current) => ({ ...current, city_slug: slug }));
+    setSubmitState((current) =>
+      current.status === "error" && current.errorField === "city_slug" ? WAITLIST_IDLE : current,
+    );
+  }, []);
 
   // A new step on a phone starts at the top of the page, where the card begins.
   const firstStep = React.useRef(true);
@@ -3283,6 +3366,15 @@ function WaitlistPage() {
             />
           </>
         ) : null}
+        {look === "d" ? (
+          <img
+            alt="Four friends laughing together over their phones outdoors"
+            className="waitlist-bold-photo"
+            decoding="async"
+            fetchpriority="high"
+            src="/assets/dating-friends-phones-1920.webp"
+          />
+        ) : null}
         {look === "b" ? (
           <svg aria-hidden="true" className="waitlist-heart" focusable="false" viewBox="0 0 100 92">
             <path d="M50 88C22 66 4 50 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 22-18 38-46 60z" />
@@ -3294,6 +3386,14 @@ function WaitlistPage() {
             <span>Issue 01</span>
             <span>Opening city by city</span>
           </p>
+        ) : null}
+        {look === "d" ? (
+          <BoldIntro
+            city={joined ? joinedCityRaw : findWaitlistCity(form.city_slug)}
+            cityError={fieldError("city_slug")}
+            joined={joined}
+            onPick={pickCity}
+          />
         ) : null}
         <div className="waitlist-intro">
           {copy.pin ? (
