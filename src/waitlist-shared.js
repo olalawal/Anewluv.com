@@ -9,8 +9,9 @@ export const WAITLIST_CITIES = cities;
 // C (editorial) for a like-for-like comparison: a city in waitlist-cities.json
 // may name its look ("look": "a" or "c"); a city without one, or no city, gets
 // the default A. `?look=` overrides for tests and reviews only.
-// D (#520 concept 3 "Bold") is a candidate for the board, reached only by ?look=d.
-export const WAITLIST_LOOK_IDS = ["a", "b", "c", "d"];
+// D (#520 concept 3 "Bold") and E (concept 1 "Unlock your city") are candidates for
+// the board, reached only by ?look=d / ?look=e.
+export const WAITLIST_LOOK_IDS = ["a", "b", "c", "d", "e"];
 export const WAITLIST_DEFAULT_LOOK = "a";
 export function waitlistLookFor({ requested, citySlug } = {}) {
   const asked = String(requested ?? "").toLowerCase();

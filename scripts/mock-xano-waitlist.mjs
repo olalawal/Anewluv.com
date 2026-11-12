@@ -51,8 +51,13 @@ function safeEqual(a, b) {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-function send(res, status, body, type = "application/json; charset=utf-8") {
-  res.writeHead(status, { "Cache-Control": "no-store", "Content-Type": type });
+// The local preview page (look E, #520) reads /counts from another port.
+const PREVIEW_ORIGINS = new Set(["http://127.0.0.1:8791", "http://localhost:8791"]);
+
+function send(res, status, body, type = "application/json; charset=utf-8", origin = "") {
+  const headers = { "Cache-Control": "no-store", "Content-Type": type };
+  if (PREVIEW_ORIGINS.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  res.writeHead(status, headers);
   res.end(typeof body === "string" ? body : JSON.stringify(body));
 }
 
@@ -134,9 +139,30 @@ function counts() {
 // The readable counts page is rendered server-side from the same counts JSON.
 
 
+// MOCK_SEED=demo fills each pilot city with made-up TEST rows (is_test, no emails kept
+// beyond a fake key) so look E's meter has bars to draw. The page labels every number
+// "local test numbers". Never real data.
+if (process.env.MOCK_SEED === "demo") {
+  const seed = { "austin-tx": 412, "denver-co": 356, "missoula-mt": 238, "chico-ca": 97, "iowa-city-ia": 151 };
+  for (const [city, total] of Object.entries(seed)) {
+    for (let i = 0; i < total; i += 1) {
+      rows.set(`seed-${i}|${city}`, {
+        age_band: WAITLIST_AGE_BANDS[i % WAITLIST_AGE_BANDS.length][0],
+        city_slug: city,
+        gender: WAITLIST_GENDERS[i % WAITLIST_GENDERS.length][0],
+        is_test: true,
+        seeking: WAITLIST_SEEKING[i % WAITLIST_SEEKING.length][0],
+        source_tag: "seed",
+      });
+    }
+  }
+}
+
 const server = createServer((req, res) => {
   const { pathname } = new URL(req.url || "/", `http://${HOST}:${PORT}`);
-  if (req.method === "GET" && pathname === "/counts") return send(res, 200, counts());
+  if (req.method === "GET" && pathname === "/counts") {
+    return send(res, 200, counts(), undefined, req.headers.origin || "");
+  }
   if (req.method === "GET" && pathname === "/counts-view") return send(res, 200, renderCountsPage(counts()), "text/html; charset=utf-8");
   if (req.method === "POST" && pathname === "/api/waitlist/join_public") {
     const chunks = [];

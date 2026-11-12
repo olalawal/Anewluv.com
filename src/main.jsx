@@ -2900,6 +2900,9 @@ function ContactSection({ mode = "contact" }) {
 
 // Share links always point at the public site, never a preview or local host.
 const WAITLIST_SHARE_ORIGIN = import.meta.env.VITE_SITE_ORIGIN || "https://anewluv.com";
+// Per-city sign-up counts for look E (#520 concept 1). Unset in production until the
+// counts endpoint exists (olalawal/AnewluvExpo#528): the page then shows no numbers.
+const WAITLIST_COUNTS_URL = import.meta.env.VITE_WAITLIST_COUNTS_URL || "";
 
 // Keep "Missoula, MT" on one line in headlines.
 const keepCityTogether = (label) => label.replace(", ", ", ");
@@ -2922,7 +2925,7 @@ async function copyText(text, fallbackNode) {
   }
 }
 
-function WaitlistDone({ citySlug, onAnother }) {
+function WaitlistDone({ citySlug, onAnother, shareText }) {
   const panelRef = React.useRef(null);
   const linkRef = React.useRef(null);
   const [copied, setCopied] = React.useState(false);
@@ -2970,9 +2973,10 @@ function WaitlistDone({ citySlug, onAnother }) {
       </div>
       <div className="waitlist-share">
         <p>
-          {named
-            ? `Share it with friends in ${keepCityTogether(city.label)}.`
-            : "Share it with a friend."}
+          {shareText ||
+            (named
+              ? `Share it with friends in ${keepCityTogether(city.label)}.`
+              : "Share it with a friend.")}
         </p>
         <div className="waitlist-share-row">
           {/* One line; a long link ends in "…" and Copy link copies all of it. */}
@@ -3032,6 +3036,227 @@ function ChoiceChips({ className, error, invalid, legend, name, onChange, option
 // Look D ("Bold"): kicker, the pilot cities as chips (the chosen one lit), one large
 // line naming the city, the lead and the three promises. After a sign-up it names
 // the city the person joined.
+// The five pilot cities as tap chips, "Somewhere else" last (looks D and E).
+function PilotCityChips({ city, joined, labelledBy, onPick }) {
+  return (
+    <div aria-labelledby={labelledBy} className="waitlist-bold-chips" role="group">
+      {WAITLIST_PILOT_CITIES.map((option) => (
+        <button
+          aria-pressed={city?.slug === option.slug}
+          disabled={joined}
+          key={option.slug}
+          onClick={() => onPick(option.slug)}
+          type="button"
+        >
+          {city?.slug === option.slug ? <i aria-hidden="true" /> : null}
+          {cityShortName(option)}
+        </button>
+      ))}
+      <button
+        aria-pressed={city?.slug === "other"}
+        className="is-else"
+        disabled={joined}
+        onClick={() => onPick("other")}
+        type="button"
+      >
+        Somewhere else
+      </button>
+    </div>
+  );
+}
+
+// Look E: per-city sign-up counts summed from the counts URL. Accepts the planned
+// `{ cities: [{ city_slug, count }] }` and the local mock's `{ groups: [...] }`.
+// "none" (no URL, an error, or ?counts=off) means no number is shown anywhere.
+function useWaitlistCityCounts(enabled, version) {
+  const off = React.useMemo(
+    () => new URLSearchParams(window.location.search).get("counts") === "off",
+    [],
+  );
+  const usable = enabled && !off && Boolean(WAITLIST_COUNTS_URL);
+  const [state, setState] = React.useState({
+    status: usable ? "loading" : "none",
+    counts: {},
+    isTest: false,
+  });
+  React.useEffect(() => {
+    if (!usable) return undefined;
+    let live = true;
+    fetch(WAITLIST_COUNTS_URL, { credentials: "omit" })
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then((data) => {
+        const counts = {};
+        for (const row of data?.cities || data?.groups || []) {
+          const count = Number(row?.count);
+          if (row?.city_slug && Number.isFinite(count)) {
+            counts[row.city_slug] = (counts[row.city_slug] || 0) + count;
+          }
+        }
+        if (live) setState({ status: "ready", counts, isTest: data?.all_rows_are_test === true });
+      })
+      .catch(() => {
+        if (live) setState({ status: "none", counts: {}, isTest: false });
+      });
+    return () => {
+      live = false;
+    };
+  }, [usable, version]);
+  return state;
+}
+
+function TestNumbersChip({ shown }) {
+  return shown ? <span className="waitlist-test-chip">local test numbers</span> : null;
+}
+
+const WAITLIST_PASS_STAMPS = ["City", "Email", "About you", "Joined"];
+
+// Look E: the city pass. The city name flips in when it changes; the stamps fill as
+// the sign-up moves on; joining drops a "Joined" stamp on the stub.
+function CityPass({ city, counts, joined, stamps }) {
+  const named = city && city.slug !== "other" ? city : null;
+  const name = named ? cityShortName(named) : "Your city";
+  const count = named && counts.status === "ready" ? counts.counts[named.slug] || 0 : null;
+  return (
+    <div className={`waitlist-pass${joined ? " is-joined" : ""}`}>
+      <div className="waitlist-pass-top">
+        <p className="waitlist-pass-eyebrow">Anewluv city pass</p>
+        <p className="waitlist-pass-city" key={name}>
+          {name}
+        </p>
+        <p className="waitlist-pass-sub">
+          {count === null ? (
+            "Opening first in five cities"
+          ) : (
+            <>
+              <strong>{count.toLocaleString("en-US")}</strong> joined in {name} so far
+              <TestNumbersChip shown={counts.isTest} />
+            </>
+          )}
+        </p>
+      </div>
+      <div className="waitlist-pass-stub">
+        <div>
+          <p className="waitlist-pass-label">Your pass</p>
+          <ol className="waitlist-pass-stamps">
+            {WAITLIST_PASS_STAMPS.map((label, index) => (
+              <li className={index < stamps ? "is-done" : undefined} key={label}>
+                <span aria-hidden="true" />
+                {label}
+              </li>
+            ))}
+          </ol>
+        </div>
+        <span aria-hidden="true" className="waitlist-pass-seal">
+          {name.charAt(0)}
+        </span>
+        {joined ? (
+          <span aria-hidden="true" className="waitlist-pass-stamp">
+            Joined
+            <small>{name}</small>
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+// Look E: sign-ups per pilot city as bars against the largest city. No target and no
+// goal: the page states only the approved rule, "We open first where the most people
+// sign up." Without numbers the same panel says the counting happens, with no figure.
+function CityMeter({ city, counts }) {
+  if (counts.status !== "ready") {
+    return (
+      <div className="waitlist-meter is-empty">
+        <p className="waitlist-meter-title">Sign-ups are counted per city</p>
+        <ul>
+          {WAITLIST_PILOT_CITIES.map((option) => (
+            <li className={option.slug === city?.slug ? "is-mine" : undefined} key={option.slug}>
+              <span>{cityShortName(option)}</span>
+              <i aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+        <p className="waitlist-meter-note">
+          We open first where the most people sign up. Your sign-up counts.
+        </p>
+      </div>
+    );
+  }
+  const largest = Math.max(
+    1,
+    ...WAITLIST_PILOT_CITIES.map((option) => counts.counts[option.slug] || 0),
+  );
+  return (
+    <div className="waitlist-meter">
+      <p className="waitlist-meter-title">
+        Sign-ups so far
+        <TestNumbersChip shown={counts.isTest} />
+      </p>
+      <ul>
+        {WAITLIST_PILOT_CITIES.map((option, index) => {
+          const count = counts.counts[option.slug] || 0;
+          return (
+            <li className={option.slug === city?.slug ? "is-mine" : undefined} key={option.slug}>
+              <span>{cityShortName(option)}</span>
+              <i aria-hidden="true">
+                <b style={{ animationDelay: `${index * 0.06}s`, width: `${(count / largest) * 100}%` }} />
+              </i>
+              <strong>{count.toLocaleString("en-US")}</strong>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="waitlist-meter-note">We open first where the most people sign up.</p>
+    </div>
+  );
+}
+
+// Look E's words around the pass: a hidden page heading before joining (the pass says
+// it), the joined line after.
+function UnlockIntro({ city, cityError, counts, joined, onPick, stamps }) {
+  const named = city && city.slug !== "other" ? city : null;
+  const name = named ? cityShortName(named) : "";
+  const count = named && counts.status === "ready" ? counts.counts[named.slug] || 0 : null;
+  return (
+    <div className="waitlist-unlock">
+      {joined ? null : (
+        <h1 className="visually-hidden">
+          Join the Anewluv waitlist{name ? ` for ${name}` : ""}
+        </h1>
+      )}
+      <CityPass city={city} counts={counts} joined={joined} stamps={stamps} />
+      {joined ? (
+        <div className="waitlist-unlock-joined">
+          <h1>{name ? `You're in, ${name}.` : "You're in."}</h1>
+          <p>
+            {count ? (
+              <>
+                You're one of {count.toLocaleString("en-US")} in {name}.
+                <TestNumbersChip shown={counts.isTest} />
+              </>
+            ) : (
+              `Every sign-up counts toward opening ${name || "your city"}.`
+            )}
+          </p>
+        </div>
+      ) : (
+        <div className="waitlist-unlock-cities">
+          <p className="waitlist-bold-kicker" id="waitlist-unlock-kicker">
+            Pick your city
+          </p>
+          <PilotCityChips
+            city={city}
+            joined={joined}
+            labelledBy="waitlist-unlock-kicker"
+            onPick={onPick}
+          />
+          {cityError}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function BoldIntro({ city, cityError, joined, onPick }) {
   const named = city && city.slug !== "other" ? city : null;
   const name = named ? cityShortName(named) : "";
@@ -3040,35 +3265,18 @@ function BoldIntro({ city, cityError, joined, onPick }) {
     : [...(name ? [`${name}`] : ["Your", "city"]), "is", "next."];
   return (
     <div className="waitlist-bold">
-      {joined ? null : (
         <div className="waitlist-bold-cities">
           <p className="waitlist-bold-kicker" id="waitlist-bold-kicker">
             Opening first in
           </p>
-          <div aria-labelledby="waitlist-bold-kicker" className="waitlist-bold-chips" role="group">
-            {WAITLIST_PILOT_CITIES.map((option) => (
-              <button
-                aria-pressed={city?.slug === option.slug}
-                key={option.slug}
-                onClick={() => onPick(option.slug)}
-                type="button"
-              >
-                {city?.slug === option.slug ? <i aria-hidden="true" /> : null}
-                {cityShortName(option)}
-              </button>
-            ))}
-            <button
-              aria-pressed={city?.slug === "other"}
-              className="is-else"
-              onClick={() => onPick("other")}
-              type="button"
-            >
-              Somewhere else
-            </button>
-          </div>
+          <PilotCityChips
+            city={city}
+            joined={joined}
+            labelledBy="waitlist-bold-kicker"
+            onPick={onPick}
+          />
           {cityError}
         </div>
-      )}
       <h1 aria-label={words.join(" ")} key={words.join(" ")}>
         {words.map((word, index) => (
           <React.Fragment key={`${word}-${index}`}>
@@ -3129,6 +3337,8 @@ const WAITLIST_LOOKS = {
   },
   // Concept 3 "Bold": the headline names the chosen city (built in the page).
   d: { eyebrow: "", headline: "Your city is next.", pin: "" },
+  // Concept 1 "Unlock your city": the city pass carries the words (built in the page).
+  e: { eyebrow: "", headline: "Your city pass", pin: "" },
 };
 
 // Look D: the pilot cities as lit chips above the headline ("Somewhere else" last).
@@ -3145,6 +3355,9 @@ function WaitlistPage() {
     citySlug: rawCity.trim().toLowerCase(),
   });
   const copy = WAITLIST_LOOKS[look] || WAITLIST_LOOKS.base;
+  // Look D layout variants for the board review (?v=1 light page, 2 light city band,
+  // 3 light sheet under a bright photo); 2 when none is asked.
+  const boldVariant = ["1", "2", "3"].includes(params.get("v")) ? params.get("v") : "2";
   const presetCity = findWaitlistCity(rawCity.trim().toLowerCase())?.slug || "";
   const turnstileRef = React.useRef(null);
   const formRef = React.useRef(null);
@@ -3165,9 +3378,12 @@ function WaitlistPage() {
     TURNSTILE_SITE_KEY ? "loading" : "unavailable",
   );
   const [submitState, setSubmitState] = React.useState(WAITLIST_IDLE);
+  // Look E reads the per-city counts again after a sign-up ("one of N").
+  const [countsVersion, setCountsVersion] = React.useState(0);
+  const cityCounts = useWaitlistCityCounts(look === "e", countsVersion);
   // Looks A and C on a phone ask in two short steps: city and email, then about you.
   // Wider screens show one form; the step state is then never left at "about".
-  const stepped = look === "a" || look === "c" || look === "d";
+  const stepped = look === "a" || look === "c" || look === "d" || look === "e";
   const [step, setStep] = React.useState("contact");
   // A city that came in the link shows on one line (A and C); Change opens the chips.
   const [cityOpen, setCityOpen] = React.useState(!(presetCity && stepped));
@@ -3259,6 +3475,7 @@ function WaitlistPage() {
       if (response?.ok) {
         setStep("contact");
         setSubmitState({ ...WAITLIST_IDLE, status: "success", citySlug });
+        setCountsVersion((version) => version + 1);
         setForm((current) => ({
           ...current,
           email: "",
@@ -3339,10 +3556,19 @@ function WaitlistPage() {
   const joined = submitState.status === "success";
   const joinedCityRaw = joined ? findWaitlistCity(submitState.citySlug) : null;
   const joinedCity = joinedCityRaw && joinedCityRaw.slug !== "other" ? joinedCityRaw : null;
+  // Look E's pass stamps: City, Email, About you, Joined.
+  const emailReady = isValidEmail(trimmedEmail);
+  const passStamps = joined
+    ? 4
+    : !form.city_slug
+      ? 0
+      : 1 + (emailReady ? 1 : 0) + (emailReady && form.age_band && form.gender && form.seeking ? 1 : 0);
 
   return (
     <main
-      className={`page waitlist-page${look ? ` look-${look}` : ""}${joined ? " is-joined" : ""}${
+      className={`page waitlist-page${look ? ` look-${look}` : ""}${
+        look === "d" ? ` bold-v${boldVariant}` : ""
+      }${joined ? " is-joined" : ""}${
         stepped ? ` is-stepped is-step-${step}` : ""
       }`}
     >
@@ -3395,6 +3621,16 @@ function WaitlistPage() {
             onPick={pickCity}
           />
         ) : null}
+        {look === "e" ? (
+          <UnlockIntro
+            city={joined ? joinedCityRaw : findWaitlistCity(form.city_slug)}
+            cityError={fieldError("city_slug")}
+            counts={cityCounts}
+            joined={joined}
+            onPick={pickCity}
+            stamps={passStamps}
+          />
+        ) : null}
         <div className="waitlist-intro">
           {copy.pin ? (
             <p className="waitlist-pin">
@@ -3433,6 +3669,11 @@ function WaitlistPage() {
             <WaitlistDone
               citySlug={submitState.citySlug}
               onAnother={signUpAnother}
+              shareText={
+                look === "e" && joinedCity
+                  ? `Know someone in ${cityShortName(joinedCity)}? Send them the pass. More sign-ups bring ${cityShortName(joinedCity)} closer.`
+                  : ""
+              }
             />
           ) : (
             <form
@@ -3485,7 +3726,7 @@ function WaitlistPage() {
                 {/* Phones only (CSS): the first step ends here. */}
                 {stepped ? (
                   <button className="waitlist-continue" type="submit">
-                    Continue
+                    {look === "e" ? "Stamp my pass" : "Continue"}
                     <span aria-hidden="true">→</span>
                   </button>
                 ) : null}
@@ -3591,6 +3832,9 @@ function WaitlistPage() {
           )}
         </div>
 
+        {look === "e" ? (
+          <CityMeter city={joined ? joinedCityRaw : findWaitlistCity(form.city_slug)} counts={cityCounts} />
+        ) : null}
         <div className="waitlist-points">
           <ul>
             <li>
