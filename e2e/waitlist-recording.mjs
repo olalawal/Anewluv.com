@@ -99,7 +99,9 @@ for (const profile of profiles) {
     const reach = async (locator) => {
       const moved = await locator.evaluate((el) => {
         const box = el.getBoundingClientRect();
-        if (box.top >= 80 && box.bottom <= window.innerHeight - 110) return false;
+        const bar = document.querySelector(".waitlist-stickybar.is-shown");
+        const covered = bar ? bar.getBoundingClientRect().height : 0;
+        if (box.top >= 80 && box.bottom <= window.innerHeight - covered) return false;
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         return true;
       });
