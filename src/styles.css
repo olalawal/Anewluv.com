@@ -11616,18 +11616,12 @@ body:has(.look-f) .cookie {
 /* Photo card: hard edges, the scrim stays inside it. */
 .look-f .convo-hero {
   position: relative;
-  flex: 0 0 auto;
-  height: 168px;
+  flex: 1 1 0;
+  min-height: 104px;
   overflow: hidden;
   border-radius: 22px;
   background: #2a0f20;
   isolation: isolate;
-  transition: height 0.35s cubic-bezier(0.3, 0.7, 0.2, 1), margin 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
-.look-f .convo-hero.is-folded {
-  height: 0;
-  margin-bottom: -12px;
 }
 
 .look-f .convo-hero-photo {
@@ -11664,7 +11658,7 @@ body:has(.look-f) .cookie {
   text-transform: uppercase;
 }
 
-.look-f .convo-hero h1 {
+.look-f .convo-hero .convo-title {
   margin: 0;
   color: #fff;
   font-family: "DM Serif Display", Georgia, serif;
@@ -11775,7 +11769,7 @@ body:has(.look-f) .cookie {
   background: linear-gradient(90deg, #e8327c 50%, #f3d3e0 50%);
 }
 
-/* Thread: newest line at the bottom, like a messaging app. */
+/* Thread: starts at the top under the card head and scrolls once it is full. */
 .look-f .convo-thread {
   display: flex;
   flex: 1 1 auto;
@@ -11786,10 +11780,6 @@ body:has(.look-f) .cookie {
   overflow-y: auto;
   overscroll-behavior: contain;
   background: #fff6f9;
-}
-
-.look-f .convo-thread > :first-child {
-  margin-top: auto;
 }
 
 .look-f .convo-bubble {
@@ -12274,10 +12264,8 @@ body:has(.look-f) .cookie {
     min-height: 620px;
   }
 
-  .look-f .convo-hero,
-  .look-f .convo-hero.is-folded {
-    height: auto;
-    margin: 0;
+  .look-f .convo-hero {
+    min-height: 0;
     border-radius: 28px;
   }
 
@@ -12296,7 +12284,7 @@ body:has(.look-f) .cookie {
     font-size: 12px;
   }
 
-  .look-f .convo-hero h1 {
+  .look-f .convo-hero .convo-title {
     max-width: 560px;
     font-size: clamp(44px, 4.4vw, 60px);
     line-height: 1.02;
@@ -12352,16 +12340,8 @@ body:has(.look-f) .cookie {
   text-align: center;
 }
 
-.look-f .convo-thread > .convo-note:first-child {
-  margin-top: auto;
-}
-
 @media (max-width: 980px) {
-  .look-f .convo-hero {
-    height: 220px;
-  }
-
-  .look-f .convo-hero h1 {
+  .look-f .convo-hero .convo-title {
     font-size: 34px;
   }
 
@@ -12370,13 +12350,244 @@ body:has(.look-f) .cookie {
   }
 }
 
-/* The hearts rise from the end of the "You're in" headline, over the photo. */
-.look-f .convo-hero h1 {
-  position: relative;
+
+/* Look F r2 (#520): the photo fades as it folds and stays folded on phones after the
+   first question (done included); the thread starts at the top; replies are taps
+   (hover tint only with a real pointer, the pick turns solid at once); the first
+   button breathes; Join looks ready only when the email and the 18+ tick are in;
+   the done headline and a bigger heart burst sit in the chat card. */
+.look-f .convo-thread {
+  padding-bottom: 20px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px);
 }
 
-.look-f .convo-hero .convo-burst {
-  top: 10px;
-  right: 18%;
-  left: auto;
+.look-f .convo-note {
+  margin-bottom: 4px;
+}
+
+/* Only the newest reply carries a shadow. */
+.look-f .convo-bubble.is-you {
+  box-shadow: none;
+}
+
+.look-f .convo-bubble.is-you:last-of-type {
+  box-shadow: 0 6px 14px rgba(232, 50, 124, 0.25);
+}
+
+.look-f .convo-bubble.is-done {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.look-f .convo-bubble.is-done::before {
+  content: "";
+  flex: 0 0 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e8327c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+
+.look-f .convo-composer .waitlist-chip-row {
+  justify-content: center;
+}
+
+.look-f .convo-composer .waitlist-chip:hover span {
+  background: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .look-f .convo-composer .waitlist-chip:hover input:not(:checked) + span {
+    background: #fff0f6;
+  }
+}
+
+.look-f .convo-composer .waitlist-chip input:checked + span {
+  transition: none;
+}
+
+/* The first button breathes until it is pressed. */
+.look-f .convo.is-turn-0 .convo-send {
+  animation: convoNudge 2.4s ease-out 1.8s infinite;
+}
+
+@keyframes convoNudge {
+  0% {
+    box-shadow: 0 10px 24px rgba(232, 50, 124, 0.3), 0 0 0 0 rgba(232, 50, 124, 0.45);
+  }
+  60%,
+  100% {
+    box-shadow: 0 10px 24px rgba(232, 50, 124, 0.3), 0 0 0 12px rgba(232, 50, 124, 0);
+  }
+}
+
+.look-f .convo-send.is-waiting {
+  border: 1.5px solid #e8327c;
+  background: #fff;
+  color: #c0245f;
+  box-shadow: none;
+}
+
+.look-f .convo-send.is-waiting:hover {
+  background: #fff0f6;
+}
+
+.look-f .convo-send[aria-busy="true"] {
+  border: 0;
+  background: #e8327c;
+  color: #fff;
+}
+
+/* Done: the headline in the card, hearts rising from it. */
+.look-f .convo-composer.is-done {
+  gap: 12px;
+  padding-top: 18px;
+}
+
+.look-f .convo-yay {
+  text-align: center;
+  animation: convoIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.look-f .convo-yay h1 {
+  position: relative;
+  margin: 0;
+  color: #1f1722;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+.look-f .convo-yay p {
+  margin: 6px 0 0;
+  color: #5a4a55;
+  font: 600 14px/1.4 Manrope, ui-sans-serif, system-ui, sans-serif;
+}
+
+.look-f .convo-yay .convo-burst {
+  top: 40%;
+  left: 50%;
+}
+
+.look-f .convo-yay .convo-burst i {
+  width: 22px;
+  height: 20px;
+  margin: -10px 0 0 -11px;
+  animation: convoBurst 2.2s cubic-bezier(0.2, 0.7, 0.3, 1) 0.15s both;
+}
+
+.look-f .convo-yay .convo-burst i:nth-child(1) { --x: -150px; --y: -40px; }
+.look-f .convo-yay .convo-burst i:nth-child(2) { --x: -112px; --y: -100px; background: #ff7ab0; width: 16px; height: 15px; }
+.look-f .convo-yay .convo-burst i:nth-child(3) { --x: -74px; --y: -66px; background: #ffb3d0; width: 26px; height: 24px; }
+.look-f .convo-yay .convo-burst i:nth-child(4) { --x: -36px; --y: -128px; }
+.look-f .convo-yay .convo-burst i:nth-child(5) { --x: 4px; --y: -84px; background: #ff7ab0; width: 28px; height: 26px; }
+.look-f .convo-yay .convo-burst i:nth-child(6) { --x: 44px; --y: -136px; background: #ffb3d0; width: 16px; height: 15px; }
+.look-f .convo-yay .convo-burst i:nth-child(7) { --x: 84px; --y: -72px; }
+.look-f .convo-yay .convo-burst i:nth-child(8) { --x: 120px; --y: -112px; background: #ff7ab0; width: 24px; height: 22px; }
+.look-f .convo-yay .convo-burst i:nth-child(9) { --x: 156px; --y: -38px; background: #ffb3d0; }
+.look-f .convo-yay .convo-burst i:nth-child(10) { --x: -132px; --y: -150px; width: 14px; height: 13px; animation-delay: 0.35s; }
+.look-f .convo-yay .convo-burst i:nth-child(11) { --x: -20px; --y: -170px; background: #ffb3d0; width: 20px; height: 18px; animation-delay: 0.4s; }
+.look-f .convo-yay .convo-burst i:nth-child(12) { --x: 100px; --y: -164px; background: #ff7ab0; width: 14px; height: 13px; animation-delay: 0.45s; }
+.look-f .convo-yay .convo-burst i:nth-child(13) { --x: -60px; --y: -150px; width: 18px; height: 17px; animation-delay: 0.55s; }
+.look-f .convo-yay .convo-burst i:nth-child(14) { --x: 52px; --y: -180px; background: #ff7ab0; width: 22px; height: 20px; animation-delay: 0.6s; }
+
+.look-f .convo-composer.is-done .waitlist-share p {
+  text-align: center;
+}
+
+.look-f .convo-composer.is-done .waitlist-share-row button.is-copied {
+  background: #a3134f;
+}
+
+.look-f .convo-composer.is-done .waitlist-another {
+  margin-top: 2px;
+}
+
+@media (min-width: 981px) {
+  .look-f .convo-hero-sub {
+    text-wrap: balance;
+  }
+
+  .look-f .convo-yay h1 {
+    font-size: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-f .convo-yay,
+  .look-f .convo.is-turn-0 .convo-send {
+    animation: none;
+  }
+}
+
+/* Look F r2: the chat card fits its lines and sits at the bottom; the thread height
+   eases as lines arrive (set by the page) and scrolls once the room is used up. On
+   phones the photo takes the room above the card, down to a strip; on desktop the
+   card grows upward beside the full-height photo. */
+.look-f .convo-card {
+  flex: 0 1 auto;
+}
+
+.look-f .convo-thread {
+  display: block;
+  flex: 0 1 auto;
+  transition: height 0.35s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.look-f .convo-thread-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 980px) {
+  .look-f .convo-hero .convo-title {
+    transition: font-size 0.3s ease;
+  }
+
+  .look-f .convo-hero.is-slim .convo-title {
+    font-size: 26px;
+  }
+}
+
+@media (min-width: 981px) {
+  .look-f .convo {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .look-f .convo-card {
+    align-self: end;
+    max-height: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-f .convo-thread,
+  .look-f .convo-hero .convo-title {
+    transition: none;
+  }
+}
+
+/* Look F r2: on phones the first screen keeps the photo large (city chips two rows,
+   promises one row); on desktop the card sits centred and grows both ways. */
+@media (max-width: 980px) {
+  .look-f .convo.is-turn-0 .waitlist-chip span {
+    height: 40px;
+    padding: 0 13px;
+    font-size: 14.5px;
+  }
+
+  .look-f .convo-promises {
+    gap: 4px 10px;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 981px) {
+  .look-f .convo-card {
+    align-self: center;
+  }
 }

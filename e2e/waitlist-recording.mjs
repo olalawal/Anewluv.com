@@ -95,14 +95,17 @@ for (const profile of profiles) {
     if (convo) {
       // Look F asks one question at a time: Continue sends the city from the link,
       // then one tap per answer once Anewluv has "typed" the question; email last.
+      // The pointer leaves after each tap, as a finger would (no hover on the next row).
       const typed = () => page.locator(".convo-bubble.is-typing").waitFor({ state: "detached" });
       await typed();
-      await pause(1200);
+      await pause(600);
       await page.locator(".convo-send").click();
+      await page.mouse.move(2, 2);
       for (const [name, value] of [["gender", signup.gender], ["seeking", signup.seeking], ["age_band", signup.age]]) {
         await typed();
         await pause(700);
         await chip(name, value).click();
+        await page.mouse.move(2, 2);
         await pause(300);
       }
       await page.locator('input[name="email"]').waitFor();

@@ -3430,8 +3430,14 @@ const namedCity = (slug) => {
   return city && city.slug !== "other" ? cityShortName(city) : "";
 };
 
+// The chat opens with a short hello: the pilot cities come from waitlist-cities.json.
+const CONVO_HELLO = `Hi! Anewluv opens city by city, and ${
+  ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][WAITLIST_PILOT_CITIES.length] ||
+  WAITLIST_PILOT_CITIES.length
+} pilot cities go first.`;
+
 function convoQuestion(turn, cityName) {
-  if (turn === 0) return "Hi! Which city do you want to date in?";
+  if (turn === 0) return "Which city do you want to date in?";
   if (turn === 1) return cityName ? `${cityName}, nice. Who are you?` : "Got it. Who are you?";
   if (turn === 2) return "And who would you like to meet?";
   if (turn === 3) return "Which age range are you in?";
@@ -3463,7 +3469,9 @@ function WaitlistConversation({
   updateField,
 }) {
   const [turn, setTurn] = React.useState(0);
-  const [typing, setTyping] = React.useState(() => !reducedMotion());
+  const [typing, setTyping] = React.useState(false);
+  // The opening: typing, the hello, typing, the first question (all at once with reduced motion).
+  const [intro, setIntro] = React.useState(() => (reducedMotion() ? 2 : 0));
   const [error, setError] = React.useState(null); // [field, message]
   // The answers as sent: the page clears its fields after a sign-up, the chat keeps them.
   const [sent, setSent] = React.useState(null);
@@ -3472,19 +3480,57 @@ function WaitlistConversation({
   const answers = sent || form;
   const cityName = namedCity(answers.city_slug);
 
-  // Each new Anewluv line is "typed" for a moment first.
   React.useEffect(() => {
+    if (intro === 2) return undefined;
+    const hello = window.setTimeout(() => setIntro(1), 450);
+    const ask = window.setTimeout(() => setIntro(2), 1150);
+    return () => {
+      window.clearTimeout(hello);
+      window.clearTimeout(ask);
+    };
+    // Runs once, on the first screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Each later Anewluv question is "typed" for a moment first (not the opening, not done).
+  // A layout effect, so the new question never paints for a frame before its typing bubble.
+  const firstTurn = React.useRef(true);
+  React.useLayoutEffect(() => {
+    if (firstTurn.current) {
+      firstTurn.current = false;
+      return undefined;
+    }
     if (reducedMotion()) return undefined;
     setTyping(true);
     const timer = window.setTimeout(() => setTyping(false), 600);
     return () => window.clearTimeout(timer);
-  }, [turn, joined]);
+  }, [turn]);
 
-  // The newest line stays in view at the bottom of the thread.
+  // The newest line stays in view at the bottom of the thread, also when the
+  // composer under it grows (the email step) and the thread gets shorter.
   React.useEffect(() => {
     const thread = threadRef.current;
     thread?.scrollTo({ behavior: reducedMotion() ? "auto" : "smooth", top: thread.scrollHeight });
-  }, [turn, typing, joined]);
+  }, [turn, typing, intro, joined]);
+  // The thread is as tall as its lines (the card fits the chat, so it never shows an
+  // empty stretch); the height eases, and past the room left it scrolls.
+  const innerRef = React.useRef(null);
+  React.useEffect(() => {
+    const thread = threadRef.current;
+    const inner = innerRef.current;
+    if (!thread || !inner || typeof ResizeObserver === "undefined") return undefined;
+    const fit = () => {
+      const style = window.getComputedStyle(thread);
+      const pad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      thread.style.height = `${Math.ceil(inner.offsetHeight + pad)}px`;
+      thread.scrollTop = thread.scrollHeight;
+    };
+    fit();
+    const keep = new ResizeObserver(fit);
+    keep.observe(inner);
+    keep.observe(thread);
+    return () => keep.disconnect();
+  }, []);
 
   React.useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
 
@@ -3510,6 +3556,15 @@ function WaitlistConversation({
     window.clearTimeout(advanceTimer.current);
     setError(null);
     setTurn(to);
+  };
+  // A tap on the reply that is already picked (a preset city, or an answer being
+  // revisited) sends it too: a radio that is already on fires no change event.
+  const tapPicked = (event) => {
+    const { target } = event;
+    if (target.type !== "radio" || target.name !== CONVO_FIELDS[turn] || form[target.name] !== target.value) return;
+    window.clearTimeout(advanceTimer.current);
+    setError(null);
+    advanceTimer.current = window.setTimeout(() => setTurn(nextOpenTurn(form, turn)), 300);
   };
 
   const submit = async (event) => {
@@ -3552,8 +3607,19 @@ function WaitlistConversation({
     />
   );
 
+  const chipTurn = turn > 0 && turn < CONVO_LAST;
+  // The Join button looks ready once an email and the 18+ tick are in (it always works:
+  // pressed early, it names what is missing).
+  const ready = /\S+@\S+\.\S+/.test(form.email || "") && form.adult_confirmed;
   const answered = joined ? CONVO_FIELDS.length : turn;
   const thread = [];
+  if (intro >= 1) {
+    thread.push(
+      <p className="convo-bubble is-anewluv" key="hello">
+        {CONVO_HELLO}
+      </p>,
+    );
+  }
   for (let index = 0; index < answered; index += 1) {
     const field = CONVO_FIELDS[index];
     const reply = convoReply(field, answers[field]);
@@ -3580,17 +3646,14 @@ function WaitlistConversation({
       <i />
     </p>
   );
-  if (typing) thread.push(typingBubble);
-  else if (joined) {
+  if (joined) {
     thread.push(
       <p className="convo-bubble is-anewluv is-done" key="done">
         Done. You're on the list for {cityName || "your city"}.
       </p>,
-      <p className="convo-bubble is-anewluv" key="share">
-        Know someone there? Send them the link. More sign-ups bring {cityName || "your city"} closer.
-      </p>,
     );
-  } else {
+  } else if (typing || intro < 2) thread.push(typingBubble);
+  else {
     thread.push(
       <p className="convo-bubble is-anewluv" key={`q${turn}`}>
         {convoQuestion(turn, cityName)}
@@ -3600,7 +3663,9 @@ function WaitlistConversation({
 
   return (
     <div className={`convo is-turn-${joined ? "done" : turn}`}>
-      <div className={`convo-hero${turn > 0 && !joined ? " is-folded" : ""}`}>
+      {/* On phones the photo fills the room above the chat card and gives way as the
+          chat grows (down to a strip); the done headline lives in the card. */}
+      <div className={`convo-hero${turn > 0 || joined ? " is-slim" : ""}`}>
         <img
           alt="Four friends laughing together over their phones outdoors"
           className="convo-hero-photo"
@@ -3609,21 +3674,15 @@ function WaitlistConversation({
           src="/assets/dating-friends-phones-1920.webp"
         />
         <div className="convo-hero-words">
-          <p className="convo-eyebrow">Anewluv waitlist</p>
-          <h1>
-            {joined ? (cityName ? `You're in, ${cityName}.` : "You're on the list.") : "Let's get you in first."}
-            {/* Small hearts rise from the headline once, after joining. */}
-            {joined ? (
-              <span aria-hidden="true" className="convo-burst">
-                {Array.from({ length: 10 }, (_, index) => (
-                  <i key={index} />
-                ))}
-              </span>
-            ) : null}
-          </h1>
+          <p className="convo-eyebrow">{cityName ? `Anewluv waitlist · ${cityName}` : "Anewluv waitlist"}</p>
+          {joined ? (
+            <p className="convo-title">{cityName ? `See you in ${cityName}.` : "See you soon."}</p>
+          ) : (
+            <h1 className="convo-title">Let's get you in first.</h1>
+          )}
           <p className="convo-hero-sub">
             {joined
-              ? `One email when Anewluv opens in ${cityName || "your city"}. Nothing before.`
+              ? "Know someone there? Send them the link."
               : "Five quick answers. One email when Anewluv opens in your city."}
           </p>
         </div>
@@ -3649,11 +3708,24 @@ function WaitlistConversation({
           </p>
         </div>
         <div aria-live="polite" className="convo-thread" ref={threadRef} role="log">
-          <p className="convo-note">Your answers are counted, never shown to anyone.</p>
-          {thread}
+          <div className="convo-thread-inner" ref={innerRef}>
+            {thread}
+          </div>
         </div>
         {joined ? (
           <div className="convo-composer is-done">
+            <div className="convo-yay">
+              <h1>
+                {cityName ? `You're in, ${cityName}.` : "You're on the list."}
+                {/* Hearts rise from the headline once, after joining. */}
+                <span aria-hidden="true" className="convo-burst">
+                  {Array.from({ length: 14 }, (_, index) => (
+                    <i key={index} />
+                  ))}
+                </span>
+              </h1>
+              <p>One email when Anewluv opens in {cityName || "your city"}. Nothing before.</p>
+            </div>
             <WaitlistDone
               citySlug={answers.city_slug}
               nativeShare
@@ -3662,7 +3734,7 @@ function WaitlistConversation({
             />
           </div>
         ) : (
-          <form className="convo-composer" id="waitlist-form" noValidate onSubmit={submit}>
+          <form className="convo-composer" id="waitlist-form" noValidate onClick={tapPicked} onSubmit={submit}>
             {turn === 0
               ? chips(
                   "city_slug",
@@ -3709,29 +3781,39 @@ function WaitlistConversation({
                 </label>
               </>
             ) : null}
-            <ul className="convo-promises">
-              <li>One city at a time</li>
-              <li>One email</li>
-              <li>Counts only</li>
-            </ul>
+            {/* A reply tap answers questions 2 to 4, so the promises and the button
+                show only with the first question and the email. */}
+            {chipTurn ? null : (
+              <ul className="convo-promises">
+                <li>One city at a time</li>
+                <li>One email</li>
+                <li>Never shared</li>
+              </ul>
+            )}
             {children}
-            <button aria-busy={submitting} className="convo-send" type="submit">
-              {submitting ? (
-                <>
-                  <span aria-hidden="true" className="waitlist-spinner" />
-                  Joining...
-                </>
-              ) : turn === CONVO_LAST ? (
-                "Join the waitlist"
-              ) : (
-                <>
-                  Continue <span aria-hidden="true">→</span>
-                </>
-              )}
-            </button>
+            {chipTurn ? null : (
+              <button
+                aria-busy={submitting}
+                className={`convo-send${turn === CONVO_LAST && !ready ? " is-waiting" : ""}`}
+                type="submit"
+              >
+                {submitting ? (
+                  <>
+                    <span aria-hidden="true" className="waitlist-spinner" />
+                    Joining...
+                  </>
+                ) : turn === CONVO_LAST ? (
+                  "Join the waitlist"
+                ) : (
+                  <>
+                    {namedCity(form.city_slug) ? `Continue with ${namedCity(form.city_slug)}` : "Continue"}{" "}
+                    <span aria-hidden="true">→</span>
+                  </>
+                )}
+              </button>
+            )}
             <p className="form-note">
-              Free to join. One email when your city opens; no spam, no sharing.{" "}
-              <a href="/privacy-policy#waitlist">Privacy</a>
+              Free to join. No spam, no sharing. <a href="/privacy-policy#waitlist">Privacy</a>
             </p>
           </form>
         )}
