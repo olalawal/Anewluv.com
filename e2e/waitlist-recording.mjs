@@ -33,7 +33,13 @@ const allSignups = [
 const signups = LOOK ? allSignups.slice(0, 1) : allSignups;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE, headless: true });
+// BROWSER_ARGS (space separated), e.g. "--use-angle=d3d11 --enable-gpu-rasterization" to draw on the GPU.
+const browserArgs = (process.env.BROWSER_ARGS || "").split(" ").filter(Boolean);
+const browser = await chromium.launch({
+  args: browserArgs,
+  executablePath: process.env.BROWSER_EXECUTABLE,
+  headless: true,
+});
 
 for (const profile of profiles) {
   const videoDir = join(OUT_DIR, `_raw-${profile.name}`);
