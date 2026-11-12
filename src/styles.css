@@ -8782,3 +8782,94 @@ html[data-theme="dark"] .waitlist-page.look-c .waitlist-city-line {
     font-size: 18px;
   }
 }
+
+/* ---- A r19p (#520): look A phones, round 2 after blind critics on r18p (7.3 / 7.3).
+   The website's header is 90 % see-through; over look A's dark page it read grey, so
+   the bar is drawn solid in the website's own colour; the dark shade under the bar
+   leaves the photo; the photo gets a warm placeholder so the first paint is never
+   blank; step 1 drops the short promise row (the fine print says it); both steps show
+   a two-part progress bar and the step change eases; the done tick pops once.
+   Desktop A r15 stays frozen. ---- */
+@media (max-width: 980px) {
+  body:has(.look-a) .site-header.slim {
+    background: #fffafd;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html[data-theme="dark"] body:has(.look-a) .site-header.slim {
+    background: #120b11;
+  }
+}
+
+@media (max-width: 600px) {
+  .look-a.is-stepped .waitlist-section {
+    min-height: calc(100svh - 65px);
+  }
+
+  .look-a.is-stepped .waitlist-section::before {
+    background: none;
+  }
+
+  .look-a.is-stepped .waitlist-section .waitlist-hero-photo {
+    background: #e7d3c8;
+  }
+
+  .look-a.is-stepped.is-step-contact:not(.is-joined) .waitlist-points {
+    display: none;
+  }
+
+  .look-a.is-stepped .waitlist-section .waitlist-card {
+    flex: 1;
+  }
+
+  .look-a.is-stepped:not(.is-joined) .waitlist-card form::before {
+    content: "";
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(#e8327c, #e8327c) left / 50% 100% no-repeat, #f1dde6;
+    transition: background-size 220ms ease-out;
+  }
+
+  .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-card form::before {
+    background-size: 100% 100%;
+  }
+
+  .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-section .waitlist-card {
+    animation: waitlistStepIn 220ms ease-out both;
+  }
+
+  .look-a.is-stepped .waitlist-chip-stack .waitlist-chip span {
+    font-size: 15px;
+  }
+
+  .look-a.is-stepped.is-joined .waitlist-intro h1::before {
+    animation: waitlistTickPop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  }
+
+  .look-a.is-stepped.is-joined .waitlist-share-link {
+    font-size: 14px;
+  }
+
+  .look-a.is-stepped.is-joined .waitlist-another {
+    font-size: 14px;
+  }
+}
+
+@keyframes waitlistTickPop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-a.is-stepped .waitlist-card,
+  .look-a.is-stepped.is-joined .waitlist-intro h1::before {
+    animation: none !important;
+  }
+}

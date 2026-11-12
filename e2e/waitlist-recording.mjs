@@ -87,10 +87,11 @@ for (const profile of profiles) {
       await pause(1400);
     }
 
-    await page.locator('input[name="email"]').pressSequentially(
-      signup.email.replace("{p}", `${profile.name}${LOOK}${Date.now() % 100000}`),
-      { delay: 45 },
-    );
+    // Look clips type a plain demo address (reserved example.com domain, mock server only).
+    const email = LOOK
+      ? `maya${Date.now() % 1000}@example.com`
+      : signup.email.replace("{p}", `${profile.name}${LOOK}${Date.now() % 100000}`);
+    await page.locator('input[name="email"]').pressSequentially(email, { delay: 45 });
     // Age, gender and seeking are tap chips (radio buttons inside labels).
     const chip = (name, value) =>
       page.locator(`label.waitlist-chip:has(input[name="${name}"][value="${value}"])`);
@@ -138,7 +139,8 @@ for (const profile of profiles) {
     await pause(1500);
     await page.getByRole("button", { name: "Copy link" }).click();
     await page.getByRole("button", { name: "Copied" }).waitFor();
-    await pause(1500);
+    // Look clips end soon after the copy (the owner's rule: little idle padding).
+    await pause(LOOK ? 700 : 1500);
   }
 
   if (!LOOK) {
