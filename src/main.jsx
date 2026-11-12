@@ -3482,8 +3482,8 @@ function WaitlistConversation({
 
   React.useEffect(() => {
     if (intro === 2) return undefined;
-    const hello = window.setTimeout(() => setIntro(1), 450);
-    const ask = window.setTimeout(() => setIntro(2), 1150);
+    const hello = window.setTimeout(() => setIntro(1), 300);
+    const ask = window.setTimeout(() => setIntro(2), 850);
     return () => {
       window.clearTimeout(hello);
       window.clearTimeout(ask);
@@ -3608,6 +3608,8 @@ function WaitlistConversation({
   );
 
   const chipTurn = turn > 0 && turn < CONVO_LAST;
+  // While Anewluv "types", the replies wait: no answer shows before its question.
+  const asking = !joined && (typing || intro < 2);
   // The Join button looks ready once an email and the 18+ tick are in (it always works:
   // pressed early, it names what is missing).
   const ready = /\S+@\S+\.\S+/.test(form.email || "") && form.adult_confirmed;
@@ -3646,14 +3648,9 @@ function WaitlistConversation({
       <i />
     </p>
   );
-  if (joined) {
-    thread.push(
-      <p className="convo-bubble is-anewluv is-done" key="done">
-        Done. You're on the list for {cityName || "your city"}.
-      </p>,
-    );
-  } else if (typing || intro < 2) thread.push(typingBubble);
-  else {
+  // Done: the headline in the card answers, so the thread adds no line of its own.
+  if (asking) thread.push(typingBubble);
+  else if (!joined) {
     thread.push(
       <p className="convo-bubble is-anewluv" key={`q${turn}`}>
         {convoQuestion(turn, cityName)}
@@ -3676,13 +3673,13 @@ function WaitlistConversation({
         <div className="convo-hero-words">
           <p className="convo-eyebrow">{cityName ? `Anewluv waitlist · ${cityName}` : "Anewluv waitlist"}</p>
           {joined ? (
-            <p className="convo-title">{cityName ? `See you in ${cityName}.` : "See you soon."}</p>
+            <p className="convo-title">Bring a friend along.</p>
           ) : (
             <h1 className="convo-title">Let's get you in first.</h1>
           )}
           <p className="convo-hero-sub">
             {joined
-              ? "Know someone there? Send them the link."
+              ? `Send them the link: more sign-ups bring ${cityName || "your city"} closer.`
               : "Five quick answers. One email when Anewluv opens in your city."}
           </p>
         </div>
@@ -3734,84 +3731,95 @@ function WaitlistConversation({
             />
           </div>
         ) : (
-          <form className="convo-composer" id="waitlist-form" noValidate onClick={tapPicked} onSubmit={submit}>
-            {turn === 0
-              ? chips(
-                  "city_slug",
-                  "Your city",
-                  WAITLIST_CITIES.map((city) => [city.slug, namedCity(city.slug) || "Somewhere else"]),
-                )
-              : null}
-            {turn === 1 ? chips("gender", "I am a", WAITLIST_GENDERS) : null}
-            {turn === 2 ? chips("seeking", "I want to meet", WAITLIST_SEEKING) : null}
-            {turn === 3 ? chips("age_band", "Age", WAITLIST_AGE_BANDS) : null}
-            {turn === CONVO_LAST ? (
-              <>
-                <label className="convo-email">
-                  Email
-                  <input
-                    aria-describedby={invalid("email") ? "waitlist-error-email" : undefined}
-                    aria-invalid={invalid("email") || (emailError ? true : undefined)}
-                    autoComplete="email"
-                    inputMode="email"
-                    maxLength={254}
-                    name="email"
-                    onChange={updateField}
-                    placeholder="you@example.com"
-                    required
-                    type="email"
-                    value={form.email}
-                  />
-                  {errorFor("email") || emailError}
-                </label>
-                <label className="convo-adult">
-                  <input
-                    aria-describedby={invalid("adult_confirmed") ? "waitlist-error-adult_confirmed" : undefined}
-                    aria-invalid={invalid("adult_confirmed")}
-                    checked={form.adult_confirmed}
-                    name="adult_confirmed"
-                    onChange={(event) => {
-                      updateField(event);
-                      if (error?.[0] === "adult_confirmed") setError(null);
-                    }}
-                    type="checkbox"
-                  />
-                  <span>I am 18 or older</span>
-                  {errorFor("adult_confirmed")}
-                </label>
-              </>
-            ) : null}
-            {/* A reply tap answers questions 2 to 4, so the promises and the button
-                show only with the first question and the email. */}
-            {chipTurn ? null : (
-              <ul className="convo-promises">
-                <li>One city at a time</li>
-                <li>One email</li>
-                <li>Never shared</li>
-              </ul>
-            )}
-            {children}
-            {chipTurn ? null : (
-              <button
-                aria-busy={submitting}
-                className={`convo-send${turn === CONVO_LAST && !ready ? " is-waiting" : ""}`}
-                type="submit"
-              >
-                {submitting ? (
+          <form
+            className={`convo-composer${asking ? " is-asking" : ""}`}
+            id="waitlist-form"
+            noValidate
+            onClick={tapPicked}
+            onSubmit={submit}
+          >
+            {/* The replies fold shut while Anewluv types and open once the question is in. */}
+            <div className="convo-replies">
+              <div>
+                {turn === 0
+                  ? chips(
+                      "city_slug",
+                      "Your city",
+                      WAITLIST_CITIES.map((city) => [city.slug, namedCity(city.slug) || "Somewhere else"]),
+                    )
+                  : null}
+                {turn === 1 ? chips("gender", "I am a", WAITLIST_GENDERS) : null}
+                {turn === 2 ? chips("seeking", "I want to meet", WAITLIST_SEEKING) : null}
+                {turn === 3 ? chips("age_band", "Age", WAITLIST_AGE_BANDS) : null}
+                {turn === CONVO_LAST ? (
                   <>
-                    <span aria-hidden="true" className="waitlist-spinner" />
-                    Joining...
+                    <label className="convo-email">
+                      Email
+                      <input
+                        aria-describedby={invalid("email") ? "waitlist-error-email" : undefined}
+                        aria-invalid={invalid("email") || (emailError ? true : undefined)}
+                        autoComplete="email"
+                        inputMode="email"
+                        maxLength={254}
+                        name="email"
+                        onChange={updateField}
+                        placeholder="you@example.com"
+                        required
+                        type="email"
+                        value={form.email}
+                      />
+                      {errorFor("email") || emailError}
+                    </label>
+                    <label className="convo-adult">
+                      <input
+                        aria-describedby={invalid("adult_confirmed") ? "waitlist-error-adult_confirmed" : undefined}
+                        aria-invalid={invalid("adult_confirmed")}
+                        checked={form.adult_confirmed}
+                        name="adult_confirmed"
+                        onChange={(event) => {
+                          updateField(event);
+                          if (error?.[0] === "adult_confirmed") setError(null);
+                        }}
+                        type="checkbox"
+                      />
+                      <span>I am 18 or older</span>
+                      {errorFor("adult_confirmed")}
+                    </label>
                   </>
-                ) : turn === CONVO_LAST ? (
-                  "Join the waitlist"
-                ) : (
-                  <>
-                    {namedCity(form.city_slug) ? `Continue with ${namedCity(form.city_slug)}` : "Continue"}{" "}
-                    <span aria-hidden="true">→</span>
-                  </>
+                ) : null}
+                {/* A reply tap answers questions 2 to 4, so the promises and the button
+                    show only with the first question and the email. */}
+                {chipTurn ? null : (
+                  <ul className="convo-promises">
+                    <li>One city at a time</li>
+                    <li>One email</li>
+                    <li>Never shared</li>
+                  </ul>
                 )}
-              </button>
-            )}
+                {chipTurn ? null : (
+                  <button
+                    aria-busy={submitting}
+                    className={`convo-send${turn === CONVO_LAST && !ready ? " is-waiting" : ""}`}
+                    type="submit"
+                  >
+                    {submitting ? (
+                      <>
+                        <span aria-hidden="true" className="waitlist-spinner" />
+                        Joining...
+                      </>
+                    ) : turn === CONVO_LAST ? (
+                      "Join the waitlist"
+                    ) : (
+                      <>
+                        {namedCity(form.city_slug) ? `Continue with ${namedCity(form.city_slug)}` : "Continue"}{" "}
+                        <span aria-hidden="true">→</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
+            {children}
             <p className="form-note">
               Free to join. No spam, no sharing. <a href="/privacy-policy#waitlist">Privacy</a>
             </p>

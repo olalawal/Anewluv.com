@@ -98,25 +98,25 @@ for (const profile of profiles) {
       // The pointer leaves after each tap, as a finger would (no hover on the next row).
       const typed = () => page.locator(".convo-bubble.is-typing").waitFor({ state: "detached" });
       await typed();
-      await pause(600);
+      await pause(500);
       await page.locator(".convo-send").click();
       await page.mouse.move(2, 2);
       for (const [name, value] of [["gender", signup.gender], ["seeking", signup.seeking], ["age_band", signup.age]]) {
         await typed();
-        await pause(700);
+        await pause(450);
         await chip(name, value).click();
         await page.mouse.move(2, 2);
         await pause(300);
       }
       await page.locator('input[name="email"]').waitFor();
       await typed();
-      await pause(700);
+      await pause(450);
     }
     // Look clips type a plain demo address (reserved example.com domain, mock server only).
     const email = LOOK
       ? `maya${Date.now() % 1000}@example.com`
       : signup.email.replace("{p}", `${profile.name}${LOOK}${Date.now() % 100000}`);
-    await page.locator('input[name="email"]').pressSequentially(email, { delay: 45 });
+    await page.locator('input[name="email"]').pressSequentially(email, { delay: LOOK === "f" ? 32 : 45 });
     // A person scrolls smoothly to a field that is off screen (or under the phone's
     // Join bar) before tapping it; Playwright alone would jump there.
     const reach = async (locator) => {

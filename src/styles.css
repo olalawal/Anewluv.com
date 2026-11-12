@@ -12591,3 +12591,142 @@ body:has(.look-f) .cookie {
     align-self: center;
   }
 }
+
+/* Look F r3 (#520): the replies wait while Anewluv types and fade in after the
+   question; a longer soft fade at the top of the thread; Join before it is ready
+   is a pale fill, not an outline; the first button breathes twice, softly; the
+   hearts drift sideways from the done headline and stay under the thread; the
+   phone photo strip keeps the faces and drops the small label; desktop: the card
+   starts level with the photo top, a little wider, with room below. */
+.look-f .convo-replies {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.32s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.24s ease;
+}
+
+.look-f .convo-replies > div {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  margin: -4px -4px -14px;
+  padding: 4px 4px 14px;
+  overflow: hidden;
+}
+
+.look-f .convo-composer.is-asking .convo-replies {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Folded shut, the replies take no room: the composer keeps only its privacy line. */
+.look-f .convo-composer.is-asking {
+  gap: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-f .convo-replies {
+    transition: none;
+  }
+}
+
+.look-f .convo-thread {
+  position: relative;
+  z-index: 1;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 30px);
+}
+
+.look-f .convo-send.is-waiting {
+  border: 0;
+  background: #f9d7e6;
+  color: #8c1d4c;
+}
+
+.look-f .convo-send.is-waiting:hover {
+  background: #f6c8dc;
+}
+
+.look-f .convo.is-turn-0 .convo-send {
+  animation: convoNudge 2s ease-out 1.6s 2;
+}
+
+@keyframes convoNudge {
+  0% {
+    box-shadow: 0 10px 24px rgba(232, 50, 124, 0.3), 0 0 0 0 rgba(232, 50, 124, 0.3);
+  }
+  70%,
+  100% {
+    box-shadow: 0 10px 24px rgba(232, 50, 124, 0.3), 0 0 0 9px rgba(232, 50, 124, 0);
+  }
+}
+
+.look-f .convo-send .waitlist-spinner {
+  width: 18px;
+  height: 18px;
+}
+
+.look-f .convo-composer .waitlist-chip-row {
+  gap: 10px;
+}
+
+.look-f .convo-yay .convo-burst {
+  top: 50%;
+}
+
+.look-f .convo-yay .convo-burst i {
+  animation-duration: 1.5s;
+}
+
+.look-f .convo-yay .convo-burst i:nth-child(1) { --x: -170px; --y: -18px; }
+.look-f .convo-yay .convo-burst i:nth-child(2) { --x: -150px; --y: 14px; }
+.look-f .convo-yay .convo-burst i:nth-child(3) { --x: -128px; --y: -34px; }
+.look-f .convo-yay .convo-burst i:nth-child(4) { --x: -186px; --y: 30px; }
+.look-f .convo-yay .convo-burst i:nth-child(5) { --x: 170px; --y: -20px; }
+.look-f .convo-yay .convo-burst i:nth-child(6) { --x: 148px; --y: 16px; }
+.look-f .convo-yay .convo-burst i:nth-child(7) { --x: 128px; --y: -36px; }
+.look-f .convo-yay .convo-burst i:nth-child(8) { --x: 188px; --y: 28px; }
+.look-f .convo-yay .convo-burst i:nth-child(9) { --x: -104px; --y: -46px; }
+.look-f .convo-yay .convo-burst i:nth-child(10) { --x: 106px; --y: -48px; }
+.look-f .convo-yay .convo-burst i:nth-child(n + 11) { display: none; }
+
+.look-f .convo-composer.is-done .waitlist-share-link {
+  color: #7a1040;
+}
+
+.look-f .convo-composer.is-done .waitlist-share-row button.is-copied {
+  background: #e8327c;
+}
+
+@media (max-width: 980px) {
+  .look-f .convo-hero.is-slim .convo-eyebrow {
+    display: none;
+  }
+
+  .look-f .convo-hero.is-slim .convo-hero-photo {
+    object-position: 50% 28%;
+  }
+
+  .look-f .convo-hero.is-slim::after {
+    background: linear-gradient(to top, rgba(30, 8, 22, 0.9), rgba(30, 8, 22, 0.15) 90%);
+  }
+}
+
+@media (min-width: 981px) {
+  .look-f .convo {
+    grid-template-columns: minmax(0, 1fr) minmax(460px, 560px);
+    height: calc(100vh - 65px - 48px);
+  }
+
+  .look-f .convo-card {
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-f .convo.is-turn-0 .convo-send {
+    animation: none;
+  }
+}
