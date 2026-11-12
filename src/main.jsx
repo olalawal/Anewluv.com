@@ -8,6 +8,7 @@ import {
   WAITLIST_SEEKING,
   findWaitlistCity,
   channelSourceTag,
+  waitlistLookFor,
   emailLocalPartFits,
 } from "./waitlist-shared.js";
 
@@ -3009,8 +3010,11 @@ function WaitlistPage() {
   const params = React.useMemo(() => new URLSearchParams(window.location.search), []);
   const rawCity = params.get("city") || "";
   const sourceTag = channelSourceTag(params.get("src"));
-  // Review switch for the three candidate designs (AN-WAITLIST-LOOK); removed once one is picked.
-  const look = WAITLIST_LOOKS[params.get("look")] ? params.get("look") : "";
+  // The city's look from waitlist-cities.json (default C); `?look=` overrides for reviews.
+  const look = waitlistLookFor({
+    requested: params.get("look"),
+    citySlug: rawCity.trim().toLowerCase(),
+  });
   const copy = WAITLIST_LOOKS[look] || WAITLIST_LOOKS.base;
   const presetCity = findWaitlistCity(rawCity.trim().toLowerCase())?.slug || "";
   const turnstileRef = React.useRef(null);

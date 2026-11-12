@@ -4,6 +4,19 @@
 import cities from "./data/waitlist-cities.json" with { type: "json" };
 
 export const WAITLIST_CITIES = cities;
+
+// Page looks (#520). The owner picked C as the main look and keeps A for a
+// second market: each city in waitlist-cities.json names its look ("look": "a"
+// or "c"); a city without one, or no city, gets the default. `?look=` overrides
+// for tests and reviews only.
+export const WAITLIST_LOOK_IDS = ["a", "b", "c"];
+export const WAITLIST_DEFAULT_LOOK = "c";
+export function waitlistLookFor({ requested, citySlug } = {}) {
+  const asked = String(requested ?? "").toLowerCase();
+  if (WAITLIST_LOOK_IDS.includes(asked)) return asked;
+  const cityLook = findWaitlistCity(citySlug)?.look;
+  return WAITLIST_LOOK_IDS.includes(cityLook) ? cityLook : WAITLIST_DEFAULT_LOOK;
+}
 export const WAITLIST_AGE_BANDS = [
   ["18-20", "18-20"],
   ["21-29", "21-29"],

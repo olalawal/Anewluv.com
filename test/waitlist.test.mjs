@@ -16,6 +16,9 @@ import {
   emailLocalPartFits,
   findWaitlistCity,
   sanitizeSourceTag,
+  WAITLIST_DEFAULT_LOOK,
+  WAITLIST_LOOK_IDS,
+  waitlistLookFor,
 } from "../src/waitlist-shared.js";
 
 const ORIGINAL_FETCH = globalThis.fetch;
@@ -350,4 +353,17 @@ test("Xano answers map to plain codes and never echo data", async () => {
 
 test("the route config matches the Worker path", () => {
   assert.equal(config.path, "/api/waitlist");
+});
+
+test("each city names a known look; the page picks the city's look, ?look= overrides, default C", () => {
+  for (const city of cities) {
+    if (city.look !== undefined) assert.ok(WAITLIST_LOOK_IDS.includes(city.look), city.slug);
+  }
+  assert.equal(WAITLIST_DEFAULT_LOOK, "c");
+  assert.equal(waitlistLookFor({}), "c");
+  assert.equal(waitlistLookFor({ citySlug: "missoula-mt" }), findWaitlistCity("missoula-mt").look);
+  assert.equal(waitlistLookFor({ citySlug: "other" }), "c");
+  assert.equal(waitlistLookFor({ citySlug: "nowhere" }), "c");
+  assert.equal(waitlistLookFor({ requested: "A", citySlug: "missoula-mt" }), "a");
+  assert.equal(waitlistLookFor({ requested: "zz", citySlug: "missoula-mt" }), "c");
 });
