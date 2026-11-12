@@ -5661,40 +5661,6 @@ footer > span {
   color: var(--ink);
 }
 
-.waitlist-cities-label {
-  margin: 26px 0 10px;
-  color: var(--rose-dark);
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.waitlist-cities {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.waitlist-cities button {
-  min-height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 0 14px;
-  background: var(--card-bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.waitlist-cities button[aria-pressed="true"] {
-  border-color: var(--rose);
-  background: var(--rose);
-  color: white;
-}
-
 .waitlist-card {
   grid-area: card;
   border: 1px solid var(--line);
@@ -5720,8 +5686,7 @@ footer > span {
   font-weight: 800;
 }
 
-.waitlist-card input,
-.waitlist-card select {
+.waitlist-card input {
   font-size: 16px;
   font-weight: 500;
   scroll-margin-top: 96px;
@@ -5735,12 +5700,6 @@ footer > span {
 .waitlist-card [aria-invalid="true"] {
   border-color: var(--rose);
   box-shadow: 0 0 0 3px rgba(232, 50, 124, 0.18);
-}
-
-.waitlist-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
 }
 
 .waitlist-card .checkbox-row {
@@ -5763,14 +5722,6 @@ footer > span {
   text-align: center;
 }
 
-.waitlist-card select.is-empty {
-  color: var(--muted);
-}
-
-.waitlist-card select option {
-  color: var(--ink);
-}
-
 .waitlist-photo {
   position: relative;
   margin: 0 0 26px;
@@ -5784,18 +5735,6 @@ footer > span {
   object-fit: cover;
   object-position: center 35%;
   box-shadow: var(--shadow);
-}
-
-.waitlist-photo figcaption {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  border-radius: 16px;
-  padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #1f1722;
-  font-size: 13px;
-  font-weight: 800;
 }
 
 .header-cta.quiet {
@@ -5970,18 +5909,8 @@ footer > span {
     gap: 14px;
   }
 
-  .waitlist-card input,
-  .waitlist-card select {
+  .waitlist-card input {
     min-height: 48px;
-  }
-
-  .waitlist-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 10px;
-  }
-
-  .waitlist-row label:last-child {
-    grid-column: 1 / -1;
   }
 
   .waitlist-share-row {
@@ -6139,22 +6068,6 @@ html[data-theme="dark"] .waitlist-field-error {
   color: white;
 }
 
-.look-a .waitlist-cities-label {
-  color: rgba(255, 255, 255, 0.78);
-}
-
-.look-a .waitlist-cities button {
-  border-color: rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(8px);
-  color: white;
-}
-
-.look-a .waitlist-cities button[aria-pressed="true"] {
-  border-color: var(--rose);
-  background: var(--rose);
-}
-
 .look-a .waitlist-card {
   border: 0;
   border-radius: 22px;
@@ -6248,22 +6161,6 @@ html[data-theme="dark"] .waitlist-field-error {
 .look-b .waitlist-points li::before {
   background: #bfe3ff;
   box-shadow: 0 0 0 5px rgba(191, 227, 255, 0.24);
-}
-
-.look-b .waitlist-cities-label {
-  color: rgba(255, 246, 238, 0.85);
-}
-
-.look-b .waitlist-cities button {
-  border: 1.5px solid rgba(255, 246, 238, 0.7);
-  background: transparent;
-  color: #fff6ee;
-}
-
-.look-b .waitlist-cities button[aria-pressed="true"] {
-  border-color: #bfe3ff;
-  background: #bfe3ff;
-  color: #1f1722;
 }
 
 .look-b .waitlist-card {
@@ -6394,18 +6291,6 @@ html[data-theme="dark"] .look-c .waitlist-section {
   filter: saturate(0.92) contrast(1.02);
 }
 
-.look-c .waitlist-photo figcaption {
-  position: static;
-  margin-top: 8px;
-  padding: 0;
-  background: none;
-  color: inherit;
-  font-family: "DM Serif Display", Georgia, serif;
-  font-size: 16px;
-  font-style: italic;
-  font-weight: 400;
-}
-
 .look-c .waitlist-points ul {
   grid-column: 1;
   counter-reset: step;
@@ -6439,38 +6324,6 @@ html[data-theme="dark"] .look-c .waitlist-section {
   color: inherit;
 }
 
-.look-c .waitlist-cities-label,
-.look-c .waitlist-cities {
-  grid-column: 1;
-}
-
-.look-c .waitlist-cities-label {
-  margin: 4px 0 0;
-  color: inherit;
-}
-
-.look-c .waitlist-cities {
-  gap: 6px 16px;
-}
-
-.look-c .waitlist-cities button {
-  border: 0;
-  border-bottom: 2px solid rgba(31, 23, 34, 0.25);
-  border-radius: 0;
-  padding: 0 2px;
-  background: none;
-  color: inherit;
-  font-family: "DM Serif Display", Georgia, serif;
-  font-size: 20px;
-  font-weight: 400;
-}
-
-.look-c .waitlist-cities button[aria-pressed="true"] {
-  border-color: var(--rose);
-  background: none;
-  color: var(--rose);
-}
-
 .look-c .waitlist-card {
   border: 1px solid #1f1722;
   border-radius: 4px;
@@ -6479,8 +6332,7 @@ html[data-theme="dark"] .look-c .waitlist-section {
   box-shadow: 10px 10px 0 #1f1722;
 }
 
-.look-c .waitlist-card input,
-.look-c .waitlist-card select {
+.look-c .waitlist-card input {
   border-color: rgba(31, 23, 34, 0.35);
   border-radius: 4px;
   background-color: #fff;
@@ -6620,21 +6472,6 @@ html[data-theme="dark"] .look-c .waitlist-section {
     color: var(--ink);
   }
 
-  .look-a .waitlist-cities-label {
-    color: var(--rose-dark);
-  }
-
-  .look-a .waitlist-cities button {
-    border-color: var(--line);
-    background: var(--card-bg);
-    color: var(--ink);
-  }
-
-  .look-a .waitlist-cities button[aria-pressed="true"] {
-    background: var(--rose);
-    color: white;
-  }
-
   /* B */
   .look-b .waitlist-section {
     gap: 22px;
@@ -6737,8 +6574,7 @@ html[data-theme="dark"] .look-c .waitlist-section {
     gap: 12px;
   }
 
-  .waitlist-page .waitlist-card input,
-  .waitlist-page .waitlist-card select {
+  .waitlist-page .waitlist-card input {
     min-height: 46px;
   }
 
@@ -6797,12 +6633,6 @@ html[data-theme="dark"] .look-c .waitlist-section {
   box-shadow: 0 0 0 5px rgba(255, 217, 199, 0.24);
 }
 
-.look-b .waitlist-cities button[aria-pressed="true"] {
-  border-color: #fff6ee;
-  background: #fff6ee;
-  color: #9b174f;
-}
-
 .look-c .waitlist-card {
   box-shadow: 8px 8px 0 #f3b6cf;
 }
@@ -6845,15 +6675,6 @@ html[data-theme="dark"] .look-c .waitlist-section {
 
 /* Every waitlist select draws its own chevron, so its padding is the real
    room for the text (the native arrow sits on top of the padding). */
-.waitlist-card select {
-  appearance: none;
-  -webkit-appearance: none;
-  padding-right: 38px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a7f88' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-position: right 14px center;
-  background-repeat: no-repeat;
-  background-size: 12px 8px;
-}
 
 .waitlist-share-link {
   display: block;
@@ -6865,57 +6686,14 @@ html[data-theme="dark"] .look-c .waitlist-section {
 
 @media (max-width: 600px) {
   /* Widths follow the longest option in each: 18-20, Nonbinary, Everyone. */
-  .waitlist-row {
-    grid-template-columns: minmax(0, 84fr) minmax(0, 107fr) minmax(0, 97fr);
-    gap: 8px;
-    align-items: end;
-  }
-
-  .waitlist-row label:last-child {
-    grid-column: auto;
-  }
-
-  .waitlist-row label {
-    font-size: 13px;
-    white-space: nowrap;
-  }
-
-  .waitlist-row select {
-    padding-left: 8px;
-    padding-right: 22px;
-    background-position: right 8px center;
-  }
 }
 
 /* Narrow phones (<= 370px): too tight for three across, back to two + one. */
-@media (max-width: 370px) {
-  .waitlist-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 10px;
-  }
-
-  .waitlist-row label:last-child {
-    grid-column: 1 / -1;
-  }
-}
 
 /* r4 (owner pick 2026-11-12: C main, A for a second market). */
-.look-c .waitlist-cover {
-  display: none;
-}
 
 @media (max-width: 600px) {
   /* C: a small cover photo beside the lead, so the first screen has a face in it. */
-  .look-c .waitlist-cover {
-    display: block;
-    float: right;
-    width: 112px;
-    height: 128px;
-    margin: 2px 0 4px 14px;
-    border: 1px solid currentColor;
-    object-fit: cover;
-    object-position: 52% 28%;
-  }
 
   .look-c .waitlist-photo {
     display: none;
@@ -7025,8 +6803,7 @@ html[data-theme="dark"] body:has(.look-c) .site-header.slim {
   background: #1c1417;
 }
 
-.look-c .waitlist-photo img,
-.look-c .waitlist-cover {
+.look-c .waitlist-photo img {
   border: 0;
   border-radius: 6px;
   background: #eadccd;
@@ -7083,19 +6860,8 @@ html[data-theme="dark"] body:has(.look-c) .site-header.slim {
 
 @media (max-width: 600px) {
   /* C: a full-width photo band under the headline; the lead returns after a sign-up. */
-  .look-c .waitlist-cover {
-    float: none;
-    width: 100%;
-    height: 150px;
-    margin: 14px 0 0;
-    object-position: 50% 30%;
-  }
 
   .look-c:not(.is-joined) .waitlist-lead {
-    display: none;
-  }
-
-  .look-c.is-joined .waitlist-cover {
     display: none;
   }
 
@@ -7121,8 +6887,7 @@ html[data-theme="dark"] body:has(.look-c) .site-header.slim {
     display: none;
   }
 
-  .look-a .waitlist-card input,
-  .look-a .waitlist-card select {
+  .look-a .waitlist-card input {
     border-color: #cdb8c4;
   }
 }
@@ -7135,12 +6900,6 @@ body:has(.look-a) .site-header.slim {
   --header-bg: #1b0f18;
   border-bottom-color: transparent;
   color: #fff8fb;
-}
-
-@media (max-width: 600px) {
-  .look-c .waitlist-cover {
-    height: 132px;
-  }
 }
 
 /* r6: errors sit in the gap under their field so nothing moves; Copied keeps the
@@ -7160,11 +6919,6 @@ body:has(.look-a) .site-header.slim {
   white-space: nowrap;
 }
 
-.waitlist-row label:last-child .waitlist-field-error {
-  right: 0;
-  left: auto;
-}
-
 .waitlist-card .checkbox-row {
   min-height: 44px;
   margin: -8px 0 -6px;
@@ -7180,11 +6934,7 @@ body:has(.look-a) .site-header.slim {
 }
 
 .look-a.is-joined .waitlist-points ul,
-.look-a.is-joined .waitlist-cities-label,
-.look-a.is-joined .waitlist-cities,
-.look-c.is-joined .waitlist-points ul,
-.look-c.is-joined .waitlist-cities-label,
-.look-c.is-joined .waitlist-cities {
+.look-c.is-joined .waitlist-points ul {
   display: none;
 }
 
@@ -7204,9 +6954,6 @@ body:has(.look-a) .site-header.slim {
 }
 
 @media (max-width: 600px) {
-  .look-c .waitlist-cover {
-    height: 168px;
-  }
 
   .look-a .waitlist-hero-photo,
   .look-a .waitlist-section::before {
@@ -7219,19 +6966,12 @@ body:has(.look-a) .site-header.slim {
 }
 
 /* r6: a little more room under each field, so its message never touches the next label. */
-.waitlist-card form > label + label,
-.waitlist-card form > label + .waitlist-row {
+.waitlist-card form > label + label {
   margin-top: 4px;
 }
 
 .waitlist-card .checkbox-row {
   margin-top: -4px;
-}
-
-@media (max-width: 600px) {
-  .look-c .waitlist-cover {
-    height: 160px;
-  }
 }
 
 /* r6: C after a sign-up: the photo fills the left column instead of floating right. */
@@ -7272,8 +7012,7 @@ body:has(.look-a) .site-header.slim {
   line-height: 17px;
 }
 
-.waitlist-card form > label + label,
-.waitlist-card form > label + .waitlist-row {
+.waitlist-card form > label + label {
   margin-top: 6px;
 }
 
@@ -7283,10 +7022,6 @@ body:has(.look-a) .site-header.slim {
 
 .waitlist-share-row button {
   width: 100%;
-}
-
-.look-c .waitlist-photo figcaption {
-  display: none;
 }
 
 @media (min-width: 981px) {
@@ -7313,10 +7048,6 @@ body:has(.look-a) .site-header.slim {
 }
 
 @media (max-width: 600px) {
-  .look-c.is-joined .waitlist-cover {
-    display: block;
-    margin-bottom: 4px;
-  }
 
   .waitlist-page .waitlist-done-head h2 {
     font-size: 22px;
