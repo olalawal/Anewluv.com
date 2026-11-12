@@ -8158,8 +8158,8 @@ html[data-theme="dark"] .waitlist-city-line span {
 
 @keyframes waitlistStepIn {
   from {
-    opacity: 0;
-    transform: translateY(10px);
+    opacity: 0.35;
+    transform: translateY(6px);
   }
 }
 
@@ -8177,7 +8177,7 @@ html[data-theme="dark"] .waitlist-city-line span {
     position: absolute;
     inset: 0 0 auto;
     width: 100%;
-    height: 330px;
+    height: 256px;
   }
 
   .look-a.is-stepped .waitlist-section .waitlist-hero-photo {
@@ -8200,7 +8200,7 @@ html[data-theme="dark"] .waitlist-city-line span {
   }
 
   .look-a.is-stepped .waitlist-intro {
-    margin: 306px 0 0;
+    margin: 232px 0 0;
     border-radius: 24px 24px 0 0;
     padding: 22px 20px 0;
     background: #fff;
@@ -8269,7 +8269,7 @@ html[data-theme="dark"] .waitlist-city-line span {
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     gap: 14px;
-    animation: waitlistStepIn 0.28s ease-out;
+    animation: waitlistStepIn 0.16s ease-out;
   }
 
   .look-a.is-stepped.is-step-contact .waitlist-step.is-about,
@@ -8286,33 +8286,16 @@ html[data-theme="dark"] .waitlist-city-line span {
     display: flex;
   }
 
-  /* Step 2: the photo steps back and the headline shrinks, so every answer and Join fit. */
-  .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-section .waitlist-hero-photo,
-  .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-section::before {
-    height: 200px;
-  }
-
+  /* Step 2: the sheet starts with the step line; the photo keeps its height. */
   .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-intro {
-    margin-top: 176px;
-  }
-
-  .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-pin,
-  .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-lead {
     display: none;
   }
 
-  .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-intro h1 {
-    font-size: 26px;
-  }
-
-  /* Done: the same sheet holds the tick and the next steps down to the screen's foot. */
-  .look-a.is-stepped.is-joined .waitlist-section .waitlist-hero-photo,
-  .look-a.is-stepped.is-joined .waitlist-section::before {
-    height: 260px;
-  }
-
-  .look-a.is-stepped.is-joined .waitlist-intro {
-    margin-top: 236px;
+  .look-a.is-stepped.is-step-about:not(.is-joined) .waitlist-section .waitlist-card {
+    margin-top: 232px;
+    border-radius: 24px 24px 0 0;
+    padding-top: 22px;
+    box-shadow: 0 -6px 24px rgba(24, 10, 20, 0.18);
   }
 
   .look-a.is-stepped.is-joined .waitlist-section .waitlist-card {
@@ -8371,4 +8354,172 @@ html[data-theme="dark"] .waitlist-city-line span {
 .look-a .waitlist-next li::before {
   background: #e8327c;
   color: #fff;
+}
+
+/* ---- r15 (#520, new approach round 2): phones keep one photo height through both
+   steps and the done screen; a "Step 2 of 2" line; city and email on two lines; a
+   short trust row under step 1; the done screen's tick sits with its headline.
+   Desktop: the photo fades in under the header and out before the card; darker
+   left shade; the copy sits lower; roomier answer rows; quiet footer pills. ---- */
+.waitlist-step-label {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .look-a.is-stepped.is-step-about .waitlist-step-label {
+    display: block;
+    margin: 0;
+    color: #b0124f;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .look-a.is-stepped .waitlist-step-summary {
+    min-height: 50px;
+  }
+
+  .look-a.is-stepped.is-step-about .waitlist-card form,
+  .look-a.is-stepped.is-step-about .waitlist-step.is-about {
+    gap: 11px;
+  }
+
+  .look-a.is-stepped .waitlist-step-summary > span {
+    display: grid;
+    gap: 1px;
+  }
+
+  .look-a.is-stepped .waitlist-step-summary > span > span {
+    overflow: hidden;
+    color: #5a5058;
+    font-size: 13px;
+    text-overflow: ellipsis;
+  }
+
+  .look-a.is-stepped .waitlist-card .checkbox-row {
+    margin-top: 2px;
+  }
+
+  .look-a.is-stepped .waitlist-card .checkbox-row input[type="checkbox"] {
+    width: 28px;
+    height: 28px;
+  }
+
+  .look-a.is-stepped .waitlist-continue span {
+    margin-left: 8px;
+  }
+
+  /* Step 1: the three promises as one short row under the form. */
+  .look-a.is-stepped .waitlist-section .waitlist-card {
+    flex: none;
+  }
+
+  .look-a.is-stepped.is-step-contact:not(.is-joined) .waitlist-points {
+    display: block;
+    flex: 1;
+    margin: 0;
+    padding: 0 20px 20px;
+    background: #fff;
+  }
+
+  .look-a.is-stepped.is-step-contact:not(.is-joined) .waitlist-points ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .look-a.is-stepped .waitlist-points li {
+    padding-left: 14px;
+    color: #4a4048;
+    font-size: 0;
+    line-height: 20px;
+  }
+
+  .look-a.is-stepped .waitlist-points li::before {
+    top: 7px;
+    width: 6px;
+    height: 6px;
+    box-shadow: none;
+  }
+
+  .look-a.is-stepped .waitlist-points strong {
+    color: #4a4048;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .look-a.is-stepped:not(.is-step-contact) .waitlist-points,
+  .look-a.is-stepped.is-joined .waitlist-points {
+    display: none;
+  }
+
+  /* Done: the tick joins the headline; "Saved for ..." stays for screen readers only. */
+  .look-a.is-stepped.is-joined .waitlist-intro h1::before {
+    content: "";
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    margin: 0 10px 0 0;
+    border-radius: 50%;
+    vertical-align: -3px;
+    background: #e8327c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+  }
+
+  .look-a.is-stepped.is-joined .waitlist-done-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .look-a.is-stepped.is-joined .waitlist-section {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 981px) {
+  .look-a .waitlist-section .waitlist-hero-photo {
+    width: calc(100% - 200px);
+    -webkit-mask-image: linear-gradient(90deg, #000 50%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, #000 16%, #000 62%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 50%, transparent 100%),
+      linear-gradient(180deg, transparent 0%, #000 16%, #000 62%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  .waitlist-page.look-a .waitlist-section::before {
+    background:
+      linear-gradient(90deg, rgba(24, 10, 20, 0.8) 0%, rgba(24, 10, 20, 0.52) 40%, rgba(24, 10, 20, 0) 66%),
+      linear-gradient(0deg, rgba(24, 10, 20, 0.9) 0%, rgba(24, 10, 20, 0) 46%);
+  }
+
+  .look-a .waitlist-intro {
+    margin-top: clamp(214px, calc((100vw - 470px) * 0.31 - 26px), 404px);
+  }
+
+  .look-a .waitlist-chip-stack {
+    gap: 14px;
+  }
+
+  .look-a .waitlist-chip-stack .waitlist-chip span {
+    font-size: 15px;
+  }
+
+  .look-a .waitlist-card .form-note {
+    color: #4a4048;
+  }
+}
+
+body:has(.look-a) footer .social-links a {
+  border: 1px solid rgba(255, 248, 251, 0.3);
+  background: transparent;
+  color: #fff8fb;
 }

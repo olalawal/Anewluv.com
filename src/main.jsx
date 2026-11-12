@@ -3163,7 +3163,8 @@ function WaitlistPage() {
 
       const citySlug = form.city_slug;
       setSubmitState({ ...WAITLIST_IDLE, status: "submitting", citySlug });
-      const response = await submitWaitlistPOST({
+      // "Joining..." shows for at least a moment, so the press is seen to do something.
+      const request = submitWaitlistPOST({
         adult_confirmed: true,
         age_band: form.age_band,
         city_slug: form.city_slug,
@@ -3175,6 +3176,8 @@ function WaitlistPage() {
         turnstile_token: turnstileToken,
         website: form.website,
       });
+      const shortest = new Promise((resolve) => setTimeout(resolve, 450));
+      const [response] = await Promise.all([request, shortest]);
       turnstileRef.current?.reset();
 
       if (response?.ok) {
@@ -3383,21 +3386,24 @@ function WaitlistPage() {
                 {stepped ? (
                   <button className="waitlist-continue" type="submit">
                     Continue
+                    <span aria-hidden="true">→</span>
                   </button>
                 ) : null}
               </div>
               <div className="waitlist-step is-about">
                 {stepped ? (
-                  <p className="waitlist-step-summary">
-                    <span>
-                      {findWaitlistCity(form.city_slug)?.label}
-                      <span aria-hidden="true"> · </span>
-                      {trimmedEmail}
-                    </span>
-                    <button onClick={backToContact} type="button">
-                      Change
-                    </button>
-                  </p>
+                  <>
+                    <p className="waitlist-step-label">Step 2 of 2 · About you</p>
+                    <p className="waitlist-step-summary">
+                      <span>
+                        <strong>{findWaitlistCity(form.city_slug)?.label}</strong>
+                        <span>{trimmedEmail}</span>
+                      </span>
+                      <button onClick={backToContact} type="button">
+                        Change
+                      </button>
+                    </p>
+                  </>
                 ) : null}
                 <div className="waitlist-chip-stack">
                   <ChoiceChips
