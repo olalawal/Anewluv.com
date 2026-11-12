@@ -3119,12 +3119,48 @@ function TestNumbersChip({ shown }) {
 
 const WAITLIST_PASS_STAMPS = ["City", "Email", "About you", "Joined"];
 
+// Counts up to a number (eased, about 0.9 s) the first time it appears and again when
+// it changes; with reduced motion it shows the number at once.
+function useCountUp(target) {
+  const reduce = React.useMemo(
+    () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
+    [],
+  );
+  const [shown, setShown] = React.useState(target === null || reduce ? target : 0);
+  const from = React.useRef(null);
+  React.useEffect(() => {
+    if (target === null) {
+      from.current = null;
+      setShown(null);
+      return undefined;
+    }
+    const begin = from.current ?? 0;
+    from.current = target;
+    if (reduce || begin === target) {
+      setShown(target);
+      return undefined;
+    }
+    let frame = 0;
+    const started = performance.now();
+    const tick = (now) => {
+      const progress = Math.min(1, (now - started) / 900);
+      setShown(Math.round(begin + (target - begin) * (1 - (1 - progress) ** 3)));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [reduce, target]);
+  return shown;
+}
+
 // Look E: the city pass. The city name flips in when it changes; the stamps fill as
-// the sign-up moves on; joining drops a "Joined" stamp on the stub.
+// the sign-up moves on; joining drops a "Joined" stamp on the stub. The one "local
+// test numbers" tag of the page sits here, in view whenever a number is.
 function CityPass({ city, counts, joined, stamps }) {
   const named = city && city.slug !== "other" ? city : null;
   const name = named ? cityShortName(named) : "Your city";
   const count = named && counts.status === "ready" ? counts.counts[named.slug] || 0 : null;
+  const shown = useCountUp(count);
   return (
     <div className={`waitlist-pass${joined ? " is-joined" : ""}`}>
       <div className="waitlist-pass-top">
@@ -3133,11 +3169,13 @@ function CityPass({ city, counts, joined, stamps }) {
           {name}
         </p>
         <p className="waitlist-pass-sub">
-          {count === null ? (
+          {counts.status === "loading" ? (
+            " "
+          ) : count === null ? (
             "Opening first in five cities"
           ) : (
             <>
-              <strong>{count.toLocaleString("en-US")}</strong> joined in {name} so far
+              <strong>{(shown ?? count).toLocaleString("en-US")}</strong> joined in {name} so far
               <TestNumbersChip shown={counts.isTest} />
             </>
           )}
@@ -3173,21 +3211,26 @@ function CityPass({ city, counts, joined, stamps }) {
 // goal: the page states only the approved rule, "We open first where the most people
 // sign up." Without numbers the same panel says the counting happens, with no figure.
 function CityMeter({ city, counts }) {
+  if (counts.status === "loading") return null;
   if (counts.status !== "ready") {
+    // No numbers: say how a city opens, in three steps, with no bars to fill.
     return (
       <div className="waitlist-meter is-empty">
-        <p className="waitlist-meter-title">Sign-ups are counted per city</p>
-        <ul>
-          {WAITLIST_PILOT_CITIES.map((option) => (
-            <li className={option.slug === city?.slug ? "is-mine" : undefined} key={option.slug}>
-              <span>{cityShortName(option)}</span>
-              <i aria-hidden="true" />
-            </li>
-          ))}
-        </ul>
-        <p className="waitlist-meter-note">
-          We open first where the most people sign up. Your sign-up counts.
-        </p>
+        <p className="waitlist-meter-title">How a city opens</p>
+        <ol className="waitlist-meter-steps">
+          <li>
+            <b aria-hidden="true">1</b>People in each pilot city sign up.
+          </li>
+          <li>
+            <b aria-hidden="true">2</b>The city with the most sign-ups opens first.
+          </li>
+          <li>
+            <b aria-hidden="true">3</b>
+            {city && city.slug !== "other"
+              ? `You get one email when ${cityShortName(city)} opens.`
+              : "You get one email when your city opens."}
+          </li>
+        </ol>
       </div>
     );
   }
@@ -3197,10 +3240,7 @@ function CityMeter({ city, counts }) {
   );
   return (
     <div className="waitlist-meter">
-      <p className="waitlist-meter-title">
-        Sign-ups so far
-        <TestNumbersChip shown={counts.isTest} />
-      </p>
+      <p className="waitlist-meter-title">Sign-ups so far</p>
       <ul>
         {WAITLIST_PILOT_CITIES.map((option, index) => {
           const count = counts.counts[option.slug] || 0;
@@ -3215,7 +3255,10 @@ function CityMeter({ city, counts }) {
           );
         })}
       </ul>
-      <p className="waitlist-meter-note">We open first where the most people sign up.</p>
+      <p className="waitlist-meter-note">
+        We open first where the most people sign up.
+        {counts.isTest ? <span className="waitlist-meter-test"> Local test numbers.</span> : null}
+      </p>
     </div>
   );
 }
@@ -3229,8 +3272,8 @@ function UnlockIntro({ city, cityError, counts, joined, onPick, stamps }) {
   return (
     <div className="waitlist-unlock">
       {joined ? null : (
-        <h1 className="visually-hidden">
-          Join the Anewluv waitlist{name ? ` for ${name}` : ""}
+        <h1 className="waitlist-unlock-title">
+          Be first in when Anewluv opens in {name || "your city"}.
         </h1>
       )}
       <CityPass city={city} counts={counts} joined={joined} stamps={stamps} />
@@ -3239,10 +3282,7 @@ function UnlockIntro({ city, cityError, counts, joined, onPick, stamps }) {
           <h1>{name ? `You're in, ${name}.` : "You're in."}</h1>
           <p>
             {count ? (
-              <>
-                You're one of {count.toLocaleString("en-US")} in {name}.
-                <TestNumbersChip shown={counts.isTest} />
-              </>
+              `You're one of ${count.toLocaleString("en-US")} in ${name}.`
             ) : (
               `Every sign-up counts toward opening ${name || "your city"}.`
             )}
