@@ -8008,3 +8008,78 @@ html[data-theme="dark"] .waitlist-next li {
     margin-top: 0;
   }
 }
+
+/* ---- r13 (#520): A phones fit the whole form and Join on the first screen (a 210px
+   photo band, tighter rows), so the Join bar only shows once Join is scrolled off;
+   A desktop keeps its three promises after a sign-up (no empty band), the photo sits
+   40px further left (the right-hand face clears the card), larger privacy line. ---- */
+.waitlist-page .waitlist-card .form-note {
+  color: #5a5058;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .look-a .waitlist-hero-photo,
+  .look-a .waitlist-section::before {
+    height: 210px;
+  }
+
+  .look-a .waitlist-intro {
+    padding-bottom: 34px;
+  }
+
+  .look-a .waitlist-intro h1 {
+    font-size: 32px;
+  }
+
+  .look-a .waitlist-card {
+    padding-top: 18px;
+  }
+
+  .look-a .waitlist-card form {
+    gap: 14px;
+  }
+
+  .look-a .waitlist-chip-stack {
+    gap: 10px;
+  }
+
+  .look-a .waitlist-chip-stack .waitlist-chips legend,
+  .look-a .waitlist-chips legend {
+    margin-bottom: 6px;
+  }
+
+  .look-a.is-joined .waitlist-card {
+    min-height: calc(100svh - 69px - 184px);
+  }
+}
+
+@media (min-width: 981px) {
+  .look-a .waitlist-section .waitlist-hero-photo {
+    left: -40px;
+  }
+
+  .look-a.is-joined .waitlist-points,
+  .look-a.is-joined .waitlist-points ul {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .look-a .waitlist-hero-photo,
+  .look-a .waitlist-section::before {
+    height: 200px;
+  }
+
+  .look-a .waitlist-card {
+    padding-top: 16px;
+  }
+
+  .look-a .waitlist-card form {
+    gap: 12px;
+  }
+
+  .look-a.is-joined .waitlist-card {
+    min-height: calc(100svh - 69px - 174px);
+  }
+}
