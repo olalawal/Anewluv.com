@@ -7370,3 +7370,399 @@ body:has(.look-a) {
     background: #fff;
   }
 }
+
+/* ---- r8 (#520): tap chips replace the drop-downs; city chips live in the form;
+   C desktop = large photo column beside the form; bigger logo on the slim header;
+   Copied turns plum for 2 s; a short pop on the success tick. ---- */
+.site-header.slim .brand-mark {
+  width: 54px;
+  height: 48px;
+}
+
+.site-header.slim .brand span {
+  font-size: 21px;
+}
+
+.waitlist-intro h1 {
+  text-wrap: balance;
+}
+
+.waitlist-card form {
+  gap: 20px;
+}
+
+.waitlist-card .waitlist-field-error {
+  top: calc(100% + 3px);
+}
+
+.waitlist-chips {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.waitlist-chips legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.waitlist-chip-row {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.waitlist-card label.waitlist-chip {
+  position: relative;
+  display: block;
+  gap: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.waitlist-card .waitlist-chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.waitlist-chip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  border: 1px solid rgba(31, 23, 34, 0.3);
+  border-radius: 999px;
+  padding: 0 16px;
+  background: #fff;
+  color: #1f1722;
+  white-space: nowrap;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.waitlist-chip input:checked + span {
+  border-color: var(--rose);
+  background: var(--rose);
+  color: #fff;
+}
+
+.waitlist-chip input:focus-visible + span {
+  outline: 3px solid var(--rose);
+  outline-offset: 2px;
+}
+
+.waitlist-chips:has([aria-invalid="true"]) .waitlist-chip span {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 2px rgba(232, 50, 124, 0.16);
+}
+
+@media (hover: hover) {
+  .waitlist-chip:hover input:not(:checked) + span {
+    border-color: #1f1722;
+  }
+}
+
+html[data-theme="dark"] .waitlist-chip span {
+  border-color: rgba(255, 248, 251, 0.3);
+  background: transparent;
+  color: #fff8fb;
+}
+
+.look-c .waitlist-chip span {
+  border-radius: 4px;
+}
+
+.look-c .waitlist-chip input:checked + span {
+  border-color: #1f1722;
+  background: #1f1722;
+  color: #fffaf4;
+}
+
+.waitlist-chip-stack {
+  display: grid;
+  gap: 14px;
+}
+
+/* Age / I am a / I want to meet: label on the left, chips on the right. */
+@media (min-width: 601px) {
+  .waitlist-chip-stack .waitlist-chips legend {
+    width: 118px;
+    margin: 0;
+    line-height: 42px;
+  }
+
+  .waitlist-chip-stack .waitlist-chip-row {
+    clear: none;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .waitlist-chip-stack .waitlist-chip {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .waitlist-chip-stack .waitlist-chip span {
+    padding: 0 6px;
+  }
+
+  .waitlist-chip-stack .waitlist-field-error {
+    left: 118px;
+  }
+}
+
+/* Phones: equal-width chips under each label; the city row scrolls sideways. */
+@media (max-width: 600px) {
+  .waitlist-chip-stack .waitlist-chip-row {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 6px;
+  }
+
+  .waitlist-chip-stack .waitlist-chip span {
+    padding: 0 4px;
+  }
+
+  .waitlist-chips.is-city .waitlist-chip-row {
+    flex-wrap: nowrap;
+    margin: 0 -20px;
+    overflow-x: auto;
+    padding: 2px 20px 4px;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+  }
+
+  .waitlist-chips.is-city .waitlist-chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .waitlist-chips.is-city .waitlist-chip {
+    flex: 0 0 auto;
+  }
+}
+
+/* Copied: plum for 2 s so it reads as a new state, then back to Copy link. */
+.waitlist-page .waitlist-share-row button.is-copied {
+  background: #5a1f4a;
+  color: #fff;
+}
+
+/* Success: the tick pops once. */
+.waitlist-done-icon {
+  animation: waitlistPop 600ms cubic-bezier(0.2, 0.9, 0.3, 1.35) both;
+}
+
+@keyframes waitlistPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waitlist-done-icon {
+    animation: none;
+  }
+}
+
+/* ---- C: a large photo column on the left, headline above it, form on the right. ---- */
+.look-c .waitlist-section {
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 456px);
+  grid-template-areas:
+    "mast mast"
+    "intro card"
+    "photo card"
+    "points points";
+  grid-template-rows: auto auto 1fr auto;
+  gap: 24px clamp(36px, 4.5vw, 72px);
+}
+
+.look-c .waitlist-masthead {
+  font-size: 13px;
+}
+
+.look-c .waitlist-photo {
+  grid-area: photo;
+  margin: 0;
+  min-height: 260px;
+}
+
+.look-c .waitlist-photo img {
+  height: 100%;
+  min-height: 260px;
+  border: 1px solid #1f1722;
+  border-radius: 0;
+  box-shadow: none;
+  object-position: 50% 38%;
+  filter: saturate(0.92) contrast(1.02);
+}
+
+.look-c .waitlist-points {
+  display: block;
+  border-top: 1px solid rgba(31, 23, 34, 0.25);
+  padding-top: 22px;
+}
+
+.look-c .waitlist-points ul {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.look-c .waitlist-points li {
+  color: #3a3036;
+  opacity: 1;
+}
+
+.look-c .waitlist-card .form-note {
+  color: #4a3f45;
+  font-size: 14px;
+}
+
+html[data-theme="dark"] .look-c .waitlist-points li,
+html[data-theme="dark"] .look-c .waitlist-card .form-note {
+  color: #e9dbe3;
+}
+
+@media (max-width: 980px) {
+  .look-c .waitlist-section {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "mast"
+      "intro"
+      "photo"
+      "card"
+      "points";
+    grid-template-rows: none;
+  }
+
+  .look-c .waitlist-points ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .look-c .waitlist-photo,
+  .look-c .waitlist-photo img {
+    height: 116px;
+    min-height: 0;
+  }
+}
+
+/* r8 fit: the C photo shows on every size and fills its column after a sign-up too;
+   the desktop form ends above the 800px fold; phone chip labels sit on the left. */
+.waitlist-card form {
+  gap: 18px;
+}
+
+.waitlist-chip-stack {
+  gap: 10px;
+}
+
+.look-c .waitlist-section .waitlist-photo {
+  display: block;
+}
+
+.look-c.is-joined .waitlist-section .waitlist-photo img {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 600px) {
+  .look-c .waitlist-section .waitlist-photo img {
+    height: 116px;
+  }
+
+  .waitlist-chips.is-city .waitlist-chip-row {
+    flex-wrap: wrap;
+    margin: 0;
+    overflow: visible;
+    padding: 0;
+    gap: 6px;
+  }
+
+  .waitlist-chips.is-city .waitlist-chip span,
+  .waitlist-chip-stack .waitlist-chip span {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .waitlist-chip-stack .waitlist-chip span {
+    padding: 0 2px;
+  }
+
+  .waitlist-chip-stack .waitlist-chips legend {
+    display: flex;
+    align-items: center;
+    width: 66px;
+    min-height: 40px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+
+  .waitlist-chip-stack .waitlist-chip-row {
+    clear: none;
+    margin-left: 72px;
+  }
+
+  .waitlist-chip-stack .waitlist-field-error {
+    left: 72px;
+  }
+}
+
+@media (min-width: 981px) {
+  /* A: the taller chip form starts higher so Join and the privacy line sit above the fold. */
+  .look-a .waitlist-section .waitlist-card {
+    margin-top: clamp(16px, 3vh, 40px);
+  }
+
+  .waitlist-chip-stack .waitlist-chip span {
+    font-size: 14px;
+  }
+}
+
+.waitlist-lead {
+  text-wrap: pretty;
+}
+
+@media (max-width: 980px) {
+  /* C after a sign-up: the saved card follows the heading; the photo moves below it. */
+  .look-c.is-joined .waitlist-section {
+    grid-template-areas:
+      "mast"
+      "intro"
+      "card"
+      "photo"
+      "points";
+  }
+}

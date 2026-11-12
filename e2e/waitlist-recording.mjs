@@ -54,11 +54,14 @@ for (const profile of profiles) {
   for (const [index, signup] of signups.entries()) {
     const look = LOOK ? `&look=${LOOK}` : "";
     await page.goto(`${SITE}/waitlist?city=${signup.city}&src=${signup.src}${look}`);
-    await page.locator('select[name="city_slug"]').waitFor();
+    await page.locator('input[name="city_slug"]').first().waitFor({ state: "attached" });
     if (index === 0) {
-      await page.getByRole("button", { name: "Accept" }).click().catch(() => {});
+      await page.getByRole("button", { name: /^(OK|Accept)$/ }).click().catch(() => {});
     }
-    const selected = await page.locator('select[name="city_slug"]').inputValue();
+    const selected = await page
+      .locator('input[name="city_slug"]:checked')
+      .inputValue()
+      .catch(() => "");
     if (selected !== signup.city) throw new Error(`city preselect failed: ${selected}`);
     // The phone cookie banner sits at the end of the page; start from the top.
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -74,11 +77,14 @@ for (const profile of profiles) {
       signup.email.replace("{p}", `${profile.name}${LOOK}${Date.now() % 100000}`),
       { delay: 45 },
     );
-    await page.locator('select[name="age_band"]').selectOption(signup.age);
+    // Age, gender and seeking are tap chips (radio buttons inside labels).
+    const chip = (name, value) =>
+      page.locator(`label.waitlist-chip:has(input[name="${name}"][value="${value}"])`);
+    await chip("age_band", signup.age).click();
     await pause(250);
-    await page.locator('select[name="gender"]').selectOption(signup.gender);
+    await chip("gender", signup.gender).click();
     await pause(250);
-    await page.locator('select[name="seeking"]').selectOption(signup.seeking);
+    await chip("seeking", signup.seeking).click();
     await pause(250);
     await page.locator('input[name="adult_confirmed"]').check();
     await pause(500);

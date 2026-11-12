@@ -674,8 +674,8 @@ function App() {
 
   return (
     <>
-      {/* The waitlist page has one goal: a slim header (brand, theme, a quiet
-          "Open app") so the sign-up button is the one strong action. */}
+      {/* The waitlist page has one goal: a slim header (brand and theme only)
+          so the sign-up button is the one strong action. */}
       <SiteHeader onToggleTheme={toggleTheme} slim={path === "/waitlist"} theme={theme} />
       {page}
       <Footer />
@@ -705,7 +705,7 @@ function routeFor(path) {
 function SiteHeader({ onToggleTheme, slim = false, theme }) {
   // Phones (<= 720px) keep one short header row: brand, "Open app" and a
   // Menu button; the nav links and the theme switch open below it.
-  // slim: brand, theme switch and a quiet "Open app" only (no nav, social or menu).
+  // slim: brand and theme switch only (no nav, social, menu or "Open app").
   const [menuOpen, setMenuOpen] = React.useState(false);
   const nextTheme = theme === "dark" ? "light" : "dark";
   const themeLabel = `Switch site and app previews to ${nextTheme} mode`;
@@ -739,9 +739,12 @@ function SiteHeader({ onToggleTheme, slim = false, theme }) {
         >
           <IconGlyph type={theme === "dark" ? "sun" : "moon"} />
         </button>
-        <a className={`header-cta${slim ? " quiet" : ""}`} href={APP_BASE_URL}>
-          Open app
-        </a>
+        {/* The waitlist page has one action (Join); the app is not open there yet. */}
+        {slim ? null : (
+          <a className="header-cta" href={APP_BASE_URL}>
+            Open app
+          </a>
+        )}
         {slim ? null : (
           <button
             aria-controls="site-nav"
@@ -2932,14 +2935,21 @@ function WaitlistDone({ citySlug, onAnother }) {
 
   React.useEffect(() => {
     panelRef.current?.focus({ preventScroll: true });
-    // One instant move (a smooth scroll passes under the sticky header);
-    // scroll-margin-top keeps the panel clear of the header.
-    panelRef.current?.scrollIntoView({ block: "nearest" });
+    // Back to the top in one instant move, so "You're on the list." and this
+    // panel show together; the panel sits right under the heading on every size.
+    window.scrollTo(0, 0);
   }, []);
 
   const copyLink = React.useCallback(async () => {
     setCopied(await copyText(shareUrl, linkRef.current));
   }, [shareUrl]);
+
+  // "Copied" shows for 2 s, then the button offers to copy again.
+  React.useEffect(() => {
+    if (!copied) return undefined;
+    const timer = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
 
   return (
     <div
@@ -2961,8 +2971,8 @@ function WaitlistDone({ citySlug, onAnother }) {
       <div className="waitlist-share">
         <p>
           {named
-            ? `Know someone in ${keepCityTogether(city.label)}? Send them this link:`
-            : "Know someone who should join? Send them this link:"}
+            ? `Share it with friends in ${keepCityTogether(city.label)}.`
+            : "Share it with a friend."}
         </p>
         <div className="waitlist-share-row">
           {/* One line; a long link ends in "…" and Copy link copies all of it. */}
@@ -2972,12 +2982,44 @@ function WaitlistDone({ citySlug, onAnother }) {
           <button className={copied ? "is-copied" : undefined} type="button" onClick={copyLink}>
             {copied ? "Copied" : "Copy link"}
           </button>
+          <span className="visually-hidden" aria-live="polite">
+            {copied ? "Link copied" : ""}
+          </span>
         </div>
       </div>
       <button className="waitlist-another" type="button" onClick={onAnother}>
         Sign up someone else
       </button>
     </div>
+  );
+}
+
+// A short set of answers shown as tap chips (radio buttons) instead of a
+// drop-down: every option is visible and one tap picks it.
+function ChoiceChips({ className, error, invalid, legend, name, onChange, options, value }) {
+  return (
+    <fieldset
+      aria-describedby={invalid ? `waitlist-error-${name}` : undefined}
+      className={`waitlist-chips${className ? ` ${className}` : ""}`}
+    >
+      <legend>{legend}</legend>
+      <div className="waitlist-chip-row">
+        {options.map(([optionValue, label]) => (
+          <label className="waitlist-chip" key={optionValue}>
+            <input
+              aria-invalid={invalid}
+              checked={value === optionValue}
+              name={name}
+              onChange={onChange}
+              type="radio"
+              value={optionValue}
+            />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+      {error}
+    </fieldset>
   );
 }
 
@@ -3061,12 +3103,6 @@ function WaitlistPage() {
       current.status === "error" && current.errorField === name ? WAITLIST_IDLE : current,
     );
   }, []);
-  const pickCity = React.useCallback((slug) => {
-    setForm((current) => ({ ...current, city_slug: slug }));
-    setSubmitState((current) =>
-      current.status === "error" && current.errorField === "city_slug" ? WAITLIST_IDLE : current,
-    );
-  }, []);
 
   const handleSubmit = React.useCallback(
     async (event) => {
@@ -3075,7 +3111,9 @@ function WaitlistPage() {
       if (missing) {
         const [field, message] = missing;
         setSubmitState({ ...WAITLIST_IDLE, status: "error", errorMessage: message, errorField: field });
-        formRef.current?.elements.namedItem(field)?.focus();
+        // A chip group comes back as a list of radios: focus its first chip.
+        const target = formRef.current?.elements.namedItem(field);
+        (target?.tagName ? target : target?.[0])?.focus();
         return;
       }
       if (!turnstileToken) {
@@ -3135,7 +3173,6 @@ function WaitlistPage() {
   );
 
   const signUpAnother = React.useCallback(() => setSubmitState(WAITLIST_IDLE), []);
-  const pilotCities = WAITLIST_CITIES.filter((city) => city.slug !== "other");
   const fieldHasError = (name) => submitState.status === "error" && submitState.errorField === name;
   const invalid = (name) => (fieldHasError(name) ? true : undefined);
   const describedBy = (name) => (fieldHasError(name) ? `waitlist-error-${name}` : undefined);
@@ -3146,7 +3183,6 @@ function WaitlistPage() {
         {submitState.errorMessage}
       </span>
     ) : null;
-  const emptyClass = (value) => (value ? undefined : "is-empty");
   const joined = submitState.status === "success";
   const joinedCityRaw = joined ? findWaitlistCity(submitState.citySlug) : null;
   const joinedCity = joinedCityRaw && joinedCityRaw.slug !== "other" ? joinedCityRaw : null;
@@ -3188,24 +3224,25 @@ function WaitlistPage() {
           {copy.eyebrow ? <p className="eyebrow">{copy.eyebrow}</p> : null}
           {/* After a sign-up the heading says it worked, so the page stops asking. */}
           <h1>{joined ? "You're on the list." : copy.headline}</h1>
-          {/* Look C on phones: a small cover photo beside the lead, so the first screen is not text only. */}
-          {look === "c" ? (
+          <p className="waitlist-lead">
+            {joined
+              ? `One email when Anewluv opens ${
+                  joinedCity ? `in ${keepCityTogether(joinedCity.label)}` : "near you"
+                }. Nothing else.`
+              : "Tell us where you are. We will email you once when Anewluv opens in your city."}
+          </p>
+        </div>
+        {/* Look C: one large editorial photo (left column on desktop, a band on phones). */}
+        {look === "c" ? (
+          <figure className="waitlist-photo">
             <img
-              alt=""
-              className="waitlist-cover"
+              alt="Two people smiling at a phone together in a cafe"
               decoding="async"
               fetchpriority="high"
               src={lifestyleImages.cafe}
             />
-          ) : null}
-          <p className="waitlist-lead">
-            {joined
-              ? `We'll email you once when Anewluv opens ${
-                  joinedCity ? `in ${keepCityTogether(joinedCity.label)}` : "near you"
-                }. That is the only email we send.`
-              : "Tell us where you are. We will email you once when Anewluv opens in your city."}
-          </p>
-        </div>
+          </figure>
+        ) : null}
 
         <div className="waitlist-card">
           {submitState.status === "success" ? (
@@ -3215,26 +3252,19 @@ function WaitlistPage() {
             />
           ) : (
             <form className="waitlist-form" noValidate onSubmit={handleSubmit} ref={formRef}>
-              <label>
-                City
-                <select
-                  aria-describedby={describedBy("city_slug")}
-                  aria-invalid={invalid("city_slug")}
-                  className={emptyClass(form.city_slug)}
-                  name="city_slug"
-                  onChange={updateField}
-                  required
-                  value={form.city_slug}
-                >
-                  <option value="">Choose your city</option>
-                  {WAITLIST_CITIES.map((city) => (
-                    <option key={city.slug} value={city.slug}>
-                      {city.label}
-                    </option>
-                  ))}
-                </select>
-                {fieldError("city_slug")}
-              </label>
+              <ChoiceChips
+                className="is-city"
+                error={fieldError("city_slug")}
+                invalid={invalid("city_slug")}
+                legend="Your city"
+                name="city_slug"
+                onChange={updateField}
+                options={WAITLIST_CITIES.map((city) => [
+                  city.slug,
+                  city.slug === "other" ? "Other city" : city.label,
+                ])}
+                value={form.city_slug}
+              />
               <label>
                 Email
                 <input
@@ -3252,67 +3282,34 @@ function WaitlistPage() {
                 />
                 {fieldError("email")}
               </label>
-              <div className="waitlist-row">
-                <label>
-                  Age
-                  <select
-                    aria-describedby={describedBy("age_band")}
-                    aria-invalid={invalid("age_band")}
-                    className={emptyClass(form.age_band)}
-                    name="age_band"
-                    onChange={updateField}
-                    required
-                    value={form.age_band}
-                  >
-                    <option value="">Choose</option>
-                    {WAITLIST_AGE_BANDS.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                  {fieldError("age_band")}
-                </label>
-                <label>
-                  I am a
-                  <select
-                    aria-describedby={describedBy("gender")}
-                    aria-invalid={invalid("gender")}
-                    className={emptyClass(form.gender)}
-                    name="gender"
-                    onChange={updateField}
-                    required
-                    value={form.gender}
-                  >
-                    <option value="">Choose</option>
-                    {WAITLIST_GENDERS.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                  {fieldError("gender")}
-                </label>
-                <label>
-                  I want to meet
-                  <select
-                    aria-describedby={describedBy("seeking")}
-                    aria-invalid={invalid("seeking")}
-                    className={emptyClass(form.seeking)}
-                    name="seeking"
-                    onChange={updateField}
-                    required
-                    value={form.seeking}
-                  >
-                    <option value="">Choose</option>
-                    {WAITLIST_SEEKING.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                  {fieldError("seeking")}
-                </label>
+              <div className="waitlist-chip-stack">
+                <ChoiceChips
+                  error={fieldError("age_band")}
+                  invalid={invalid("age_band")}
+                  legend="Age"
+                  name="age_band"
+                  onChange={updateField}
+                  options={WAITLIST_AGE_BANDS}
+                  value={form.age_band}
+                />
+                <ChoiceChips
+                  error={fieldError("gender")}
+                  invalid={invalid("gender")}
+                  legend="I am a"
+                  name="gender"
+                  onChange={updateField}
+                  options={WAITLIST_GENDERS}
+                  value={form.gender}
+                />
+                <ChoiceChips
+                  error={fieldError("seeking")}
+                  invalid={invalid("seeking")}
+                  legend="I want to meet"
+                  name="seeking"
+                  onChange={updateField}
+                  options={WAITLIST_SEEKING}
+                  value={form.seeking}
+                />
               </div>
               <label className="checkbox-row">
                 <input
@@ -3364,16 +3361,6 @@ function WaitlistPage() {
         </div>
 
         <div className="waitlist-points">
-          {look === "a" || look === "b" ? null : (
-            <figure className="waitlist-photo">
-              <img
-                alt="Two people smiling at a phone together in a cafe"
-                decoding="async"
-                src={lifestyleImages.cafe}
-              />
-              <figcaption>Opening one city at a time</figcaption>
-            </figure>
-          )}
           <ul>
             <li>
               <strong>One city at a time.</strong> We open first where the most people sign up.
@@ -3386,19 +3373,6 @@ function WaitlistPage() {
               whom, nothing more.
             </li>
           </ul>
-          <p className="waitlist-cities-label">Opening first in</p>
-          <div className="waitlist-cities">
-            {pilotCities.map((city) => (
-              <button
-                aria-pressed={form.city_slug === city.slug}
-                key={city.slug}
-                onClick={() => pickCity(city.slug)}
-                type="button"
-              >
-                {city.label}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
     </main>
