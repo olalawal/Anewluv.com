@@ -7142,3 +7142,107 @@ body:has(.look-a) .site-header.slim {
     height: 132px;
   }
 }
+
+/* r6: errors sit in the gap under their field so nothing moves; Copied keeps the
+   brand pink with a tick; after a sign-up the bullets and city chips step aside;
+   a 44px tap row for 18+; C phone photo taller with Join still above the fold;
+   A desktop photo runs under the form so no edge shows; A phone band taller. */
+.waitlist-card form label {
+  position: relative;
+}
+
+.waitlist-card .waitlist-field-error {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 0;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.waitlist-row label:last-child .waitlist-field-error {
+  right: 0;
+  left: auto;
+}
+
+.waitlist-card .checkbox-row {
+  min-height: 44px;
+  margin: -8px 0 -6px;
+}
+
+.waitlist-card .checkbox-row .waitlist-field-error {
+  top: calc(100% - 6px);
+}
+
+.look-a .waitlist-share-row button.is-copied,
+.look-c .waitlist-share-row button.is-copied {
+  background: var(--rose);
+}
+
+.look-a.is-joined .waitlist-points ul,
+.look-a.is-joined .waitlist-cities-label,
+.look-a.is-joined .waitlist-cities,
+.look-c.is-joined .waitlist-points ul,
+.look-c.is-joined .waitlist-cities-label,
+.look-c.is-joined .waitlist-cities {
+  display: none;
+}
+
+@media (min-width: 981px) {
+  .look-a .waitlist-hero-photo {
+    width: calc(100% - 380px);
+    -webkit-mask-image: linear-gradient(90deg, #000 68%, transparent 100%),
+      linear-gradient(180deg, #000 45%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 68%, transparent 100%),
+      linear-gradient(180deg, #000 45%, transparent 100%);
+  }
+
+  .look-a .waitlist-card {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .look-c .waitlist-cover {
+    height: 168px;
+  }
+
+  .look-a .waitlist-hero-photo,
+  .look-a .waitlist-section::before {
+    height: 340px;
+  }
+
+  .look-a .waitlist-hero-photo {
+    object-position: 50% 0%;
+  }
+}
+
+/* r6: a little more room under each field, so its message never touches the next label. */
+.waitlist-card form > label + label,
+.waitlist-card form > label + .waitlist-row {
+  margin-top: 4px;
+}
+
+.waitlist-card .checkbox-row {
+  margin-top: -4px;
+}
+
+@media (max-width: 600px) {
+  .look-c .waitlist-cover {
+    height: 160px;
+  }
+}
+
+/* r6: C after a sign-up: the photo fills the left column instead of floating right. */
+@media (min-width: 981px) {
+  .look-c.is-joined .waitlist-points {
+    display: block;
+  }
+
+  .look-c.is-joined .waitlist-photo img {
+    width: 100%;
+    height: 340px;
+    object-position: 50% 30%;
+  }
+}

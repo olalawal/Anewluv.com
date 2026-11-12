@@ -2926,7 +2926,8 @@ function WaitlistDone({ citySlug, onAnother }) {
   const named = Boolean(city && city.slug !== "other");
   const shareQuery = new URLSearchParams(named ? { city: city.slug, src: "share" } : { src: "share" });
   const shareUrl = `${WAITLIST_SHARE_ORIGIN}/waitlist?${shareQuery}`;
-  const shownUrl = shareUrl.replace(/^https?:\/\//, "");
+  // Shown without the protocol and the share tag; Copy link copies the full link.
+  const shownUrl = shareUrl.replace(/^https?:\/\//, "").replace(/[?&]src=share$/, "");
 
   React.useEffect(() => {
     panelRef.current?.focus({ preventScroll: true });
@@ -3319,8 +3320,8 @@ function WaitlistPage() {
                   type="checkbox"
                 />
                 <span>I am 18 or older</span>
+                {fieldError("adult_confirmed")}
               </label>
-              {fieldError("adult_confirmed")}
               <label aria-hidden="true" className="contact-honeypot">
                 Website
                 <input
@@ -3381,7 +3382,7 @@ function WaitlistPage() {
               whom, nothing more.
             </li>
           </ul>
-          <p className="waitlist-cities-label">Opening first in · tap a city to choose it</p>
+          <p className="waitlist-cities-label">Opening first in</p>
           <div className="waitlist-cities">
             {pilotCities.map((city) => (
               <button
