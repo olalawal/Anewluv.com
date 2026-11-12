@@ -9892,3 +9892,304 @@ body:has(.look-d) .cookie {
     background: linear-gradient(180deg, rgba(20, 8, 16, 0.62) 0%, rgba(20, 8, 16, 0.84) 45%, #140810 100%);
   }
 }
+
+/* ---- Look D round 3 (#520, v3 is the default): two steps on every screen size, a
+   square 18+ box, selected answers as a tint (solid pink is the button only), a slow
+   push-in on the photo, the pilot cities in one row on phones, and a done screen with
+   no city chips, a tick that pops in already drawn and a Share button. ---- */
+.look-d .waitlist-card .checkbox-row input[type="checkbox"] {
+  align-self: center;
+  flex: none;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  max-height: 26px;
+}
+
+/* A pressed answer changes at once (no fade that shows white text on white). */
+.look-d .waitlist-chip span {
+  transition: none;
+}
+
+.waitlist-page.look-d .waitlist-chip input:checked + span {
+  border-color: #e8327c;
+  background: #ffe6ef;
+  color: #9e0f47;
+  box-shadow: inset 0 0 0 1px #e8327c;
+}
+
+.look-d .waitlist-card form button[aria-busy="true"] {
+  opacity: 1;
+  background: #e8327c;
+}
+
+.look-d .waitlist-bold-chips button.is-else {
+  border-style: solid;
+}
+
+.look-d .waitlist-bold-photo {
+  animation: waitlistBoldPush 7s ease-out both;
+  transform-origin: 50% 30%;
+}
+
+.look-d .waitlist-done-icon svg path {
+  stroke-dasharray: none;
+  animation: none;
+}
+
+.look-d.is-joined .waitlist-bold h1,
+.look-d.is-joined .waitlist-bold-lead {
+  animation-duration: 0.18s;
+}
+
+.look-d .waitlist-share-native {
+  min-height: 44px;
+  border: 1.5px solid #e8327c;
+  border-radius: 12px;
+  padding: 0 16px;
+  background: #fff;
+  color: #b0124f;
+  font-weight: 800;
+}
+
+@keyframes waitlistBoldPush {
+  from {
+    transform: scale(1.07);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 980px) {
+  /* The pilot cities in one row that scrolls sideways inside itself. */
+  .look-d .waitlist-bold-chips {
+    flex-wrap: nowrap;
+    margin: 0 -20px;
+    overflow-x: auto;
+    padding: 2px 20px 6px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+
+  .look-d .waitlist-bold-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .look-d .waitlist-bold-chips button {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .look-d .waitlist-section {
+    padding-bottom: 28px;
+  }
+
+  /* Done: a shorter photo so the next steps fit on the first screen. */
+  .look-d.bold-v3.is-joined .waitlist-bold-photo {
+    height: 150px;
+  }
+
+  .look-d.bold-v3.is-joined .waitlist-section::before {
+    top: 130px;
+  }
+
+  .look-d.bold-v3.is-joined .waitlist-section {
+    padding-top: 150px;
+  }
+
+  .look-d.is-joined .waitlist-done-icon {
+    width: 48px;
+    height: 48px;
+    box-shadow: 0 0 0 6px rgba(232, 50, 124, 0.22);
+  }
+
+  .look-d.is-joined .waitlist-done-icon svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* Two steps on tablets and desktops too (the phone rules live under 600px). */
+@media (min-width: 601px) {
+  .waitlist-page.look-d.is-stepped .waitlist-step.is-contact,
+  .waitlist-page.look-d.is-stepped .waitlist-step.is-about {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: 16px;
+    animation: waitlistStepIn 0.2s ease-out;
+  }
+
+  .waitlist-page.look-d.is-stepped.is-step-contact .waitlist-step.is-about,
+  .waitlist-page.look-d.is-stepped.is-step-contact .waitlist-card form > button[type="submit"],
+  .waitlist-page.look-d.is-stepped.is-step-about .waitlist-step.is-contact {
+    display: none;
+  }
+
+  .waitlist-page.look-d.is-stepped.is-step-contact .waitlist-continue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .waitlist-page.look-d.is-stepped.is-step-about .waitlist-step-summary {
+    display: flex;
+  }
+
+  .waitlist-page.look-d.is-stepped.is-step-about .waitlist-step-label {
+    display: block;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+@media (min-width: 981px) {
+  .look-d .waitlist-card .waitlist-continue {
+    min-height: 56px;
+    border: 0;
+    border-radius: 14px;
+    background: #e8327c;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    box-shadow: 0 10px 24px rgba(232, 50, 124, 0.3);
+    cursor: pointer;
+  }
+
+  .look-d .waitlist-continue span {
+    margin-left: 8px;
+  }
+
+  .look-d .waitlist-step-label {
+    color: #b8215f !important;
+  }
+
+  .look-d.is-stepped.is-step-contact:not(.is-joined) .waitlist-step.is-contact::before {
+    content: "Step 1 of 2 · Your email";
+    color: #b8215f;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .look-d.is-step-about:not(.is-joined) .waitlist-step-label::after {
+    content: "Almost there.";
+    display: block;
+    margin-top: 6px;
+    color: #1f1722;
+    font: 400 34px/1 "DM Serif Display", Georgia, serif;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .look-d.is-stepped:not(.is-joined) .waitlist-card form::before {
+    content: "";
+    grid-column: 1 / -1;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(#e8327c, #e8327c) left / 50% 100% no-repeat, rgba(31, 23, 34, 0.12);
+    transition: background-size 0.22s ease-out;
+  }
+
+  .look-d.is-stepped.is-step-about:not(.is-joined) .waitlist-card form::before {
+    background-size: 100% 100%;
+  }
+
+  .look-d .waitlist-step-summary {
+    border-radius: 12px;
+    background: #f6e9ef;
+    color: #1f1722;
+  }
+
+  .look-d .waitlist-step-summary > span > span {
+    color: #4a3d46;
+    font-size: 14px;
+  }
+
+  .look-d .waitlist-step-summary button {
+    color: #c0245f;
+  }
+
+  .look-d .waitlist-card .checkbox-row {
+    min-height: 52px;
+    border: 1.5px solid rgba(31, 23, 34, 0.16);
+    border-radius: 14px;
+    padding: 0 14px;
+    font-weight: 700;
+  }
+
+  .look-d .waitlist-card .checkbox-row input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    border: 2px solid #e8327c;
+    border-radius: 7px;
+    background: #fff;
+  }
+
+  .look-d .waitlist-card .checkbox-row input[type="checkbox"]:checked {
+    background: #e8327c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 8' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+  }
+
+  /* v3: the panel sits low on the photo's edge so it covers no faces. */
+  .look-d.bold-v3 .waitlist-section .waitlist-card {
+    width: 420px;
+    margin-top: -96px;
+  }
+
+  .look-d.bold-v3 .waitlist-bold-chips {
+    flex-wrap: nowrap;
+  }
+
+  .look-d.bold-v3 .waitlist-bold-chips button {
+    padding: 0 11px;
+    white-space: nowrap;
+  }
+
+  /* Done: the city chips are gone; the headline moves up beside the panel. */
+  .look-d.bold-v3.is-joined .waitlist-section {
+    padding-top: 332px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-d .waitlist-bold-photo {
+    animation: none;
+  }
+}
+
+@media (max-width: 980px) {
+  /* The one-row city chips must not widen the words column (it stays the screen width). */
+  .look-d .waitlist-bold {
+    align-self: stretch;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* Done: nothing fades in (a half-faded frame reads as broken); the tick only pops. */
+.look-d.is-joined .waitlist-bold h1,
+.look-d.is-joined .waitlist-bold-lead {
+  animation: none;
+}
+
+.look-d .waitlist-done-icon {
+  animation: waitlistBoldPopSolid 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+@keyframes waitlistBoldPopSolid {
+  from {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+}

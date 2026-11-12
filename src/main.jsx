@@ -2925,7 +2925,7 @@ async function copyText(text, fallbackNode) {
   }
 }
 
-function WaitlistDone({ citySlug, onAnother, shareText }) {
+function WaitlistDone({ citySlug, nativeShare, onAnother, shareText }) {
   const panelRef = React.useRef(null);
   const linkRef = React.useRef(null);
   const [copied, setCopied] = React.useState(false);
@@ -2945,6 +2945,10 @@ function WaitlistDone({ citySlug, onAnother, shareText }) {
 
   const copyLink = React.useCallback(async () => {
     setCopied(await copyText(shareUrl, linkRef.current));
+  }, [shareUrl]);
+  const canShare = Boolean(nativeShare && typeof navigator !== "undefined" && navigator.share);
+  const shareNative = React.useCallback(() => {
+    navigator.share({ title: "Anewluv waitlist", url: shareUrl }).catch(() => {});
   }, [shareUrl]);
 
   // "Copied" shows for 2 s, then the button offers to copy again.
@@ -2986,6 +2990,11 @@ function WaitlistDone({ citySlug, onAnother, shareText }) {
           <button className={copied ? "is-copied" : undefined} type="button" onClick={copyLink}>
             {copied ? "Copied" : "Copy link"}
           </button>
+          {canShare ? (
+            <button className="waitlist-share-native" type="button" onClick={shareNative}>
+              Share
+            </button>
+          ) : null}
           <span className="visually-hidden" aria-live="polite">
             {copied ? "Link copied" : ""}
           </span>
@@ -3265,6 +3274,7 @@ function BoldIntro({ city, cityError, joined, onPick }) {
     : [...(name ? [`${name}`] : ["Your", "city"]), "is", "next."];
   return (
     <div className="waitlist-bold">
+      {joined ? null : (
         <div className="waitlist-bold-cities">
           <p className="waitlist-bold-kicker" id="waitlist-bold-kicker">
             Opening first in
@@ -3277,6 +3287,7 @@ function BoldIntro({ city, cityError, joined, onPick }) {
           />
           {cityError}
         </div>
+      )}
       <h1 aria-label={words.join(" ")} key={words.join(" ")}>
         {words.map((word, index) => (
           <React.Fragment key={`${word}-${index}`}>
@@ -3294,7 +3305,7 @@ function BoldIntro({ city, cityError, joined, onPick }) {
       <p className="waitlist-bold-lead">
         {joined
           ? `One email when Anewluv opens${name ? ` in ${name}` : " near you"}. Nothing else.`
-          : "One email the day we open there. Nothing before, nothing else."}
+          : `Anewluv opens city by city. Be first in when it reaches ${name || "yours"}.`}
       </p>
       {joined ? null : (
         <ul className="waitlist-bold-promises">
@@ -3357,7 +3368,7 @@ function WaitlistPage() {
   const copy = WAITLIST_LOOKS[look] || WAITLIST_LOOKS.base;
   // Look D layout variants for the board review (?v=1 light page, 2 light city band,
   // 3 light sheet under a bright photo); 2 when none is asked.
-  const boldVariant = ["1", "2", "3"].includes(params.get("v")) ? params.get("v") : "2";
+  const boldVariant = ["1", "2", "3"].includes(params.get("v")) ? params.get("v") : "3";
   const presetCity = findWaitlistCity(rawCity.trim().toLowerCase())?.slug || "";
   const turnstileRef = React.useRef(null);
   const formRef = React.useRef(null);
@@ -3384,6 +3395,11 @@ function WaitlistPage() {
   // Looks A and C on a phone ask in two short steps: city and email, then about you.
   // Wider screens show one form; the step state is then never left at "about".
   const stepped = look === "a" || look === "c" || look === "d" || look === "e";
+  // Looks D and E split the sign-up in two on every screen; A and C on phones only.
+  const splitSteps = React.useCallback(
+    () => stepped && (look === "d" || look === "e" || isPhoneWidth()),
+    [look, stepped],
+  );
   const [step, setStep] = React.useState("contact");
   // A city that came in the link shows on one line (A and C); Change opens the chips.
   const [cityOpen, setCityOpen] = React.useState(!(presetCity && stepped));
@@ -3421,7 +3437,7 @@ function WaitlistPage() {
       event.preventDefault();
       if (submitState.status === "submitting") return;
       const contactMissing = missing && WAITLIST_CONTACT_FIELDS.includes(missing[0]);
-      if (stepped && step === "contact" && isPhoneWidth() && !contactMissing) {
+      if (splitSteps() && step === "contact" && !contactMissing) {
         setSubmitState(WAITLIST_IDLE);
         setStep("about");
         return;
@@ -3503,7 +3519,7 @@ function WaitlistPage() {
         errorField: response?.code === "invalid_email" ? "email" : "",
       });
     },
-    [form, missing, sourceTag, step, stepped, submitState.status, trimmedEmail, turnstileToken],
+    [form, missing, sourceTag, splitSteps, step, submitState.status, trimmedEmail, turnstileToken],
   );
   const backToContact = React.useCallback(() => {
     setSubmitState(WAITLIST_IDLE);
@@ -3668,6 +3684,7 @@ function WaitlistPage() {
           {submitState.status === "success" ? (
             <WaitlistDone
               citySlug={submitState.citySlug}
+              nativeShare={look === "d" || look === "e"}
               onAnother={signUpAnother}
               shareText={
                 look === "e" && joinedCity
