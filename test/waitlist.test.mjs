@@ -355,6 +355,18 @@ test("the route config matches the Worker path", () => {
   assert.equal(config.path, "/api/waitlist");
 });
 
+test("pilot cities follow the owner's A / C pairing (WL-CITIES, 2026-11-12)", () => {
+  const looks = Object.fromEntries(cities.map((city) => [city.slug, waitlistLookFor({ citySlug: city.slug })]));
+  assert.deepEqual(looks, {
+    "austin-tx": "a",
+    "denver-co": "c",
+    "iowa-city-ia": "a",
+    "missoula-mt": "c",
+    "chico-ca": "a",
+    other: "a",
+  });
+});
+
 test("each city names a known look; the page picks the city's look, ?look= overrides, default A", () => {
   for (const city of cities) {
     if (city.look !== undefined) assert.ok(WAITLIST_LOOK_IDS.includes(city.look), city.slug);

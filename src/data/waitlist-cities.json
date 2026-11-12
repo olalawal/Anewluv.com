@@ -1,8 +1,8 @@
 [
-  { "slug": "austin-tx", "label": "Austin, TX" },
-  { "slug": "denver-co", "label": "Denver, CO" },
-  { "slug": "missoula-mt", "label": "Missoula, MT" },
-  { "slug": "chico-ca", "label": "Chico, CA" },
-  { "slug": "iowa-city-ia", "label": "Iowa City, IA" },
+  { "slug": "austin-tx", "label": "Austin, TX", "look": "a" },
+  { "slug": "denver-co", "label": "Denver, CO", "look": "c" },
+  { "slug": "missoula-mt", "label": "Missoula, MT", "look": "c" },
+  { "slug": "chico-ca", "label": "Chico, CA", "look": "a" },
+  { "slug": "iowa-city-ia", "label": "Iowa City, IA", "look": "a" },
   { "slug": "other", "label": "Somewhere else" }
 ]
