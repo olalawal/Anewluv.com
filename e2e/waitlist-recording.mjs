@@ -107,7 +107,7 @@ for (const profile of profiles) {
       });
       if (moved) await pause(600);
     };
-    // Look A on a phone asks in two steps: Continue opens the about-you step.
+    // Looks A and C on a phone ask in two steps: Continue opens the about-you step.
     const next = page.locator(".waitlist-continue");
     if (await next.isVisible().catch(() => false)) {
       await pause(400);
