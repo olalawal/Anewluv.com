@@ -2981,6 +2981,24 @@ function WaitlistDone({ citySlug, onAnother }) {
   );
 }
 
+// Sends the waitlist view ping; never blocks or breaks the page.
+function sendWaitlistView(view) {
+  try {
+    const body = JSON.stringify(view);
+    if (navigator.sendBeacon?.("/api/waitlist-view", new Blob([body], { type: "application/json" }))) {
+      return;
+    }
+    fetch("/api/waitlist-view", {
+      body,
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      method: "POST",
+    }).catch(() => {});
+  } catch {
+    // Counting is optional; the page works without it.
+  }
+}
+
 const WAITLIST_IDLE = { status: "idle", citySlug: "", errorMessage: "", errorField: "" };
 
 const WAITLIST_LOOKS = {
@@ -3033,6 +3051,13 @@ function WaitlistPage() {
     TURNSTILE_SITE_KEY ? "loading" : "unavailable",
   );
   const [submitState, setSubmitState] = React.useState(WAITLIST_IDLE);
+
+  // One cookieless view ping per visit (#527): look, city and channel only.
+  React.useEffect(() => {
+    sendWaitlistView({ look, city: presetCity, src: sourceTag });
+    // Counted once, for the page as it was opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const trimmedEmail = form.email.trim();
   // The first unanswered field and what to tell the person; null when the form is complete.

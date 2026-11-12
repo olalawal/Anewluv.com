@@ -10,6 +10,7 @@ import appPreviewHandler from "../netlify/functions/app-preview.js";
 import contactHandler from "../netlify/functions/contact.js";
 import homepageProfilesHandler from "../netlify/functions/homepage-profiles.js";
 import waitlistHandler from "../netlify/functions/waitlist.js";
+import { handleWaitlistView } from "./waitlist-view.js";
 
 // Location headers a client could forge. Cloudflare sets none of the x-nf-* or
 // x-vercel-* names, so anything arriving under them came from the caller.
@@ -114,6 +115,7 @@ export default {
 
     if (pathname === "/api/contact") return handleContact(request, env);
     if (pathname === "/api/waitlist") return handleWaitlist(request, env);
+    if (pathname === "/api/waitlist-view") return handleWaitlistView(request, env);
     if (pathname === "/api/homepage-profiles") {
       return homepageProfilesHandler(requestWithTrustedGeo(request));
     }

@@ -36,5 +36,10 @@
       "simple": { "limit": 3, "period": 60 }
     }
   ],
+  // Cookieless waitlist view counter (#527): one data point per page view
+  // (look, city, channel). Created on first deploy; read with the SQL API.
+  "analytics_engine_datasets": [
+    { "binding": "WAITLIST_VIEWS", "dataset": "anewluv_waitlist_views" }
+  ],
   "observability": { "enabled": true }
 }
