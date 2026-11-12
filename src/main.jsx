@@ -3260,6 +3260,11 @@ function UnlockIntro({ city, cityError, counts, joined, onPick, stamps }) {
             onPick={onPick}
           />
           {cityError}
+          <ul className="waitlist-bold-promises">
+            <li>One city at a time</li>
+            <li>One email</li>
+            <li>Counts only</li>
+          </ul>
         </div>
       )}
     </div>

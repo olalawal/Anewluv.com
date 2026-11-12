@@ -142,6 +142,13 @@ for (const profile of profiles) {
     await page.getByRole("button", { name: "Copied" }).waitFor();
     // Look clips end soon after the copy (the owner's rule: little idle padding).
     await pause(LOOK ? 700 : 1500);
+    if (process.env.END_NO_COUNTS) {
+      // Look E with no counts endpoint (production today): the designed no-number
+      // state of the same page, held 5 s at the end of the clip.
+      await page.goto(`${SITE}/waitlist?city=${signup.city}&src=${signup.src}${look}&counts=off`);
+      await page.locator('input[name="city_slug"]').first().waitFor({ state: "attached" });
+      await pause(5000);
+    }
   }
 
   if (!LOOK) {

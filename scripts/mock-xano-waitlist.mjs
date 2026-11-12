@@ -163,6 +163,17 @@ const server = createServer((req, res) => {
   if (req.method === "GET" && pathname === "/counts") {
     return send(res, 200, counts(), undefined, req.headers.origin || "");
   }
+  // The recording adds its local test client header to every request, so the browser
+  // asks first (CORS preflight) before it reads /counts from the preview origin.
+  if (req.method === "OPTIONS" && pathname === "/counts" && PREVIEW_ORIGINS.has(req.headers.origin || "")) {
+    res.writeHead(204, {
+      "Access-Control-Allow-Headers": "x-local-test-client-ip",
+      "Access-Control-Allow-Methods": "GET",
+      "Access-Control-Allow-Origin": req.headers.origin,
+      "Access-Control-Max-Age": "600",
+    });
+    return res.end();
+  }
   if (req.method === "GET" && pathname === "/counts-view") return send(res, 200, renderCountsPage(counts()), "text/html; charset=utf-8");
   if (req.method === "POST" && pathname === "/api/waitlist/join_public") {
     const chunks = [];
