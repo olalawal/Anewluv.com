@@ -3030,6 +3030,11 @@ function ChoiceChips({ className, error, invalid, legend, name, onChange, option
 }
 
 const WAITLIST_IDLE = { status: "idle", citySlug: "", errorMessage: "", errorField: "" };
+// The fields of the first step when the sign-up is split in two (look A, phones).
+const WAITLIST_CONTACT_FIELDS = ["city_slug", "email"];
+// Must match the phone breakpoint of the two-step card in styles.css.
+const isPhoneWidth = () =>
+  typeof window !== "undefined" && Boolean(window.matchMedia?.("(max-width: 600px)").matches);
 
 const WAITLIST_LOOKS = {
   base: { eyebrow: "Waitlist", headline: "Join the Anewluv waitlist for your city", pin: "" },
@@ -3084,6 +3089,12 @@ function WaitlistPage() {
     TURNSTILE_SITE_KEY ? "loading" : "unavailable",
   );
   const [submitState, setSubmitState] = React.useState(WAITLIST_IDLE);
+  // Look A on a phone asks in two short steps: city and email, then about you.
+  // Wider screens show one form; the step state is then never left at "about".
+  const stepped = look === "a";
+  const [step, setStep] = React.useState("contact");
+  // Look A names a city that came in the link on one line; Change opens the chips.
+  const [cityOpen, setCityOpen] = React.useState(!(presetCity && look === "a"));
 
   const trimmedEmail = form.email.trim();
   // The first unanswered field and what to tell the person; null when the form is complete.
@@ -3117,8 +3128,16 @@ function WaitlistPage() {
     async (event) => {
       event.preventDefault();
       if (submitState.status === "submitting") return;
+      const contactMissing = missing && WAITLIST_CONTACT_FIELDS.includes(missing[0]);
+      if (stepped && step === "contact" && isPhoneWidth() && !contactMissing) {
+        setSubmitState(WAITLIST_IDLE);
+        setStep("about");
+        return;
+      }
       if (missing) {
         const [field, message] = missing;
+        if (WAITLIST_CONTACT_FIELDS.includes(field)) setStep("contact");
+        if (field === "city_slug") setCityOpen(true);
         setSubmitState({ ...WAITLIST_IDLE, status: "error", errorMessage: message, errorField: field });
         // A chip group comes back as a list of radios: focus its first chip.
         const target = formRef.current?.elements.namedItem(field);
@@ -3159,6 +3178,7 @@ function WaitlistPage() {
       turnstileRef.current?.reset();
 
       if (response?.ok) {
+        setStep("contact");
         setSubmitState({ ...WAITLIST_IDLE, status: "success", citySlug });
         setForm((current) => ({
           ...current,
@@ -3178,6 +3198,7 @@ function WaitlistPage() {
         invalid_email: "That email address does not look right. Check it and try again.",
         rate_limited: "Too many requests right now. Wait a minute and try again.",
       };
+      if (response?.code === "invalid_email") setStep("contact");
       setSubmitState({
         ...WAITLIST_IDLE,
         status: "error",
@@ -3186,10 +3207,24 @@ function WaitlistPage() {
         errorField: response?.code === "invalid_email" ? "email" : "",
       });
     },
-    [form, missing, sourceTag, submitState.status, trimmedEmail, turnstileToken],
+    [form, missing, sourceTag, step, stepped, submitState.status, trimmedEmail, turnstileToken],
   );
+  const backToContact = React.useCallback(() => {
+    setSubmitState(WAITLIST_IDLE);
+    setStep("contact");
+  }, []);
 
   const signUpAnother = React.useCallback(() => setSubmitState(WAITLIST_IDLE), []);
+
+  // A new step on a phone starts at the top of the page, where the card begins.
+  const firstStep = React.useRef(true);
+  React.useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    if (stepped && isPhoneWidth()) window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step, stepped]);
 
   const formShown = submitState.status !== "success";
   React.useEffect(() => {
@@ -3220,7 +3255,11 @@ function WaitlistPage() {
   const joinedCity = joinedCityRaw && joinedCityRaw.slug !== "other" ? joinedCityRaw : null;
 
   return (
-    <main className={`page waitlist-page${look ? ` look-${look}` : ""}${joined ? " is-joined" : ""}`}>
+    <main
+      className={`page waitlist-page${look ? ` look-${look}` : ""}${joined ? " is-joined" : ""}${
+        stepped ? ` is-stepped is-step-${step}` : ""
+      }`}
+    >
       <section className="section waitlist-section">
         {look === "a" ? (
           <>
@@ -3300,77 +3339,108 @@ function WaitlistPage() {
               onSubmit={handleSubmit}
               ref={formRef}
             >
-              <ChoiceChips
-                className="is-city"
-                error={fieldError("city_slug")}
-                invalid={invalid("city_slug")}
-                legend="Your city"
-                name="city_slug"
-                onChange={updateField}
-                options={WAITLIST_CITIES.map((city) => [
-                  city.slug,
-                  city.slug === "other" ? "Other city" : city.label,
-                ])}
-                value={form.city_slug}
-              />
-              <label>
-                Email
-                <input
-                  aria-describedby={describedBy("email")}
-                  aria-invalid={invalid("email")}
-                  autoComplete="email"
-                  inputMode="email"
-                  maxLength={254}
-                  name="email"
-                  onChange={updateField}
-                  placeholder="you@example.com"
-                  required
-                  type="email"
-                  value={form.email}
-                />
-                {fieldError("email")}
-              </label>
-              <div className="waitlist-chip-stack">
+              <div className="waitlist-step is-contact">
+                {cityOpen ? null : (
+                  <p className="waitlist-city-line">
+                    <span>Your city</span>
+                    <strong>{findWaitlistCity(form.city_slug)?.label}</strong>
+                    <button onClick={() => setCityOpen(true)} type="button">
+                      Change
+                    </button>
+                  </p>
+                )}
                 <ChoiceChips
-                  error={fieldError("age_band")}
-                  invalid={invalid("age_band")}
-                  legend="Age"
-                  name="age_band"
+                  className={`is-city${cityOpen ? "" : " is-collapsed"}`}
+                  error={fieldError("city_slug")}
+                  invalid={invalid("city_slug")}
+                  legend="Your city"
+                  name="city_slug"
                   onChange={updateField}
-                  options={WAITLIST_AGE_BANDS}
-                  value={form.age_band}
+                  options={WAITLIST_CITIES.map((city) => [
+                    city.slug,
+                    city.slug === "other" ? "Other city" : city.label,
+                  ])}
+                  value={form.city_slug}
                 />
-                <ChoiceChips
-                  error={fieldError("gender")}
-                  invalid={invalid("gender")}
-                  legend="I am a"
-                  name="gender"
-                  onChange={updateField}
-                  options={WAITLIST_GENDERS}
-                  value={form.gender}
-                />
-                <ChoiceChips
-                  error={fieldError("seeking")}
-                  invalid={invalid("seeking")}
-                  legend="I want to meet"
-                  name="seeking"
-                  onChange={updateField}
-                  options={WAITLIST_SEEKING}
-                  value={form.seeking}
-                />
+                <label>
+                  Email
+                  <input
+                    aria-describedby={describedBy("email")}
+                    aria-invalid={invalid("email")}
+                    autoComplete="email"
+                    inputMode="email"
+                    maxLength={254}
+                    name="email"
+                    onChange={updateField}
+                    placeholder="you@example.com"
+                    required
+                    type="email"
+                    value={form.email}
+                  />
+                  {fieldError("email")}
+                </label>
+                {/* Phones on look A only (CSS): the first step ends here. */}
+                {stepped ? (
+                  <button className="waitlist-continue" type="submit">
+                    Continue
+                  </button>
+                ) : null}
               </div>
-              <label className="checkbox-row">
-                <input
-                  aria-describedby={describedBy("adult_confirmed")}
-                  aria-invalid={invalid("adult_confirmed")}
-                  checked={form.adult_confirmed}
-                  name="adult_confirmed"
-                  onChange={updateField}
-                  type="checkbox"
-                />
-                <span>I am 18 or older</span>
-                {fieldError("adult_confirmed")}
-              </label>
+              <div className="waitlist-step is-about">
+                {stepped ? (
+                  <p className="waitlist-step-summary">
+                    <span>
+                      {findWaitlistCity(form.city_slug)?.label}
+                      <span aria-hidden="true"> · </span>
+                      {trimmedEmail}
+                    </span>
+                    <button onClick={backToContact} type="button">
+                      Change
+                    </button>
+                  </p>
+                ) : null}
+                <div className="waitlist-chip-stack">
+                  <ChoiceChips
+                    error={fieldError("age_band")}
+                    invalid={invalid("age_band")}
+                    legend="Age"
+                    name="age_band"
+                    onChange={updateField}
+                    options={WAITLIST_AGE_BANDS}
+                    value={form.age_band}
+                  />
+                  <ChoiceChips
+                    error={fieldError("gender")}
+                    invalid={invalid("gender")}
+                    legend="I am a"
+                    name="gender"
+                    onChange={updateField}
+                    options={WAITLIST_GENDERS}
+                    value={form.gender}
+                  />
+                  <ChoiceChips
+                    error={fieldError("seeking")}
+                    invalid={invalid("seeking")}
+                    legend="I want to meet"
+                    name="seeking"
+                    onChange={updateField}
+                    options={WAITLIST_SEEKING}
+                    value={form.seeking}
+                  />
+                </div>
+                <label className="checkbox-row">
+                  <input
+                    aria-describedby={describedBy("adult_confirmed")}
+                    aria-invalid={invalid("adult_confirmed")}
+                    checked={form.adult_confirmed}
+                    name="adult_confirmed"
+                    onChange={updateField}
+                    type="checkbox"
+                  />
+                  <span>I am 18 or older</span>
+                  {fieldError("adult_confirmed")}
+                </label>
+              </div>
               <label aria-hidden="true" className="contact-honeypot">
                 Website
                 <input

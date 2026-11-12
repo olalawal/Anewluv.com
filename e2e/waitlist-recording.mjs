@@ -107,6 +107,14 @@ for (const profile of profiles) {
       });
       if (moved) await pause(600);
     };
+    // Look A on a phone asks in two steps: Continue opens the about-you step.
+    const next = page.locator(".waitlist-continue");
+    if (await next.isVisible().catch(() => false)) {
+      await pause(400);
+      await reach(next);
+      await next.click();
+      await pause(900);
+    }
     for (const [name, value] of [["age_band", signup.age], ["gender", signup.gender], ["seeking", signup.seeking]]) {
       await reach(chip(name, value));
       await chip(name, value).click();
