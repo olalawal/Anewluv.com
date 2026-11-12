@@ -7246,3 +7246,8 @@ body:has(.look-a) .site-header.slim {
     object-position: 50% 30%;
   }
 }
+
+/* r6: A after a sign-up drops the "opening first" pin on every screen size. */
+.look-a.is-joined .waitlist-pin {
+  display: none;
+}
