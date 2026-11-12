@@ -3256,9 +3256,7 @@ function CityMeter({ city, counts }) {
         })}
       </ul>
       <p className="waitlist-meter-note">
-        We open first where the most people sign up.
-        {counts.isTest ? <span className="waitlist-meter-test"> Local test numbers.</span> : null}
-      </p>
+We open first where the most people sign up.</p>
     </div>
   );
 }
@@ -3273,7 +3271,8 @@ function UnlockIntro({ city, cityError, counts, joined, onPick, stamps }) {
     <div className="waitlist-unlock">
       {joined ? null : (
         <h1 className="waitlist-unlock-title">
-          Be first in when Anewluv opens in {name || "your city"}.
+          Be first in when Anewluv opens in{" "}
+          <em className="waitlist-unlock-city">{name || "your city"}</em>.
         </h1>
       )}
       <CityPass city={city} counts={counts} joined={joined} stamps={stamps} />
@@ -3282,7 +3281,9 @@ function UnlockIntro({ city, cityError, counts, joined, onPick, stamps }) {
           <h1>{name ? `You're in, ${name}.` : "You're in."}</h1>
           <p>
             {count ? (
-              `You're one of ${count.toLocaleString("en-US")} in ${name}.`
+              <>
+                You're one of <strong>{count.toLocaleString("en-US")}</strong> in {name}.
+              </>
             ) : (
               `Every sign-up counts toward opening ${name || "your city"}.`
             )}

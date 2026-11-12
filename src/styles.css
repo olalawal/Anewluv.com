@@ -11426,3 +11426,140 @@ body:has(.look-e) .cookie {
     display: none;
   }
 }
+
+/* ==== Look E r3 (#520): a quiet test tag, a lighter scrim, the Joined stamp on the
+   photo corner (clear of the stepper), no half-opaque frames on step change or done,
+   the done headline above the pass, a larger done line, centred desktop columns. ==== */
+.look-e .waitlist-unlock-city {
+  color: #d42a72;
+  font-style: normal;
+}
+
+.look-e .waitlist-pass-top .waitlist-test-chip {
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: rgba(120, 10, 55, 0.28);
+  color: #fff;
+  font-weight: 700;
+}
+
+.look-e .waitlist-pass {
+  background:
+    linear-gradient(
+      to top,
+      #b8215f 0,
+      #c9286b calc(100% - var(--notch, 140px)),
+      rgba(201, 40, 107, 0) calc(100% - var(--notch, 140px) + 30px)
+    ),
+    linear-gradient(
+      90deg,
+      rgba(214, 38, 110, 0.92) 0%,
+      rgba(232, 50, 124, 0.7) 38%,
+      rgba(232, 50, 124, 0.1) 70%,
+      rgba(232, 50, 124, 0) 100%
+    ),
+    url("/assets/dating-friends-phones-1920.webp") 64% 26% / cover no-repeat,
+    #e8327c;
+}
+
+/* The stamp lands on the photo corner; the stub keeps its stepper and seal. */
+.look-e .waitlist-pass-stub {
+  position: static;
+}
+
+.look-e .waitlist-pass.is-joined {
+  min-height: 214px;
+}
+
+.look-e .waitlist-pass-stamp {
+  top: 10px;
+  right: 12px;
+  bottom: auto;
+  width: 94px;
+  height: 94px;
+  border-width: 3px;
+  font-size: 22px;
+  animation: waitlistStampSlam 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.1s both;
+}
+
+.look-e .waitlist-pass-stamp {
+  place-content: center;
+  gap: 2px;
+}
+
+.look-e .waitlist-pass-stamp small {
+  margin-top: 0;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.look-e .waitlist-pass.is-joined .waitlist-pass-seal {
+  visibility: visible;
+  border-color: #fff;
+  background: #fff;
+  color: #c9286b;
+}
+
+/* No opacity fades that a still frame could catch half-way: a short slide only. */
+.look-e.is-step-about:not(.is-joined) .waitlist-section .waitlist-card,
+.waitlist-page.look-e.is-stepped .waitlist-step.is-contact,
+.waitlist-page.look-e.is-stepped .waitlist-step.is-about,
+.look-e .waitlist-unlock-joined h1 {
+  animation: waitlistSlideUp 0.18s ease-out both;
+}
+
+@keyframes waitlistSlideUp {
+  from {
+    transform: translateY(8px);
+  }
+}
+
+/* Done: the headline first, then the pass with its stamp. */
+.look-e .waitlist-unlock-joined {
+  order: -1;
+}
+
+.look-e .waitlist-unlock-joined h1 {
+  margin: 0;
+}
+
+.look-e .waitlist-unlock-joined p {
+  color: #2e2530;
+  font-size: 19px;
+}
+
+.look-e .waitlist-unlock-joined p strong {
+  color: #d42a72;
+  font-weight: 800;
+}
+
+.look-e .waitlist-meter li:not(.is-mine) b {
+  background: #b3a3ac;
+}
+
+@media (min-width: 981px) {
+  .look-e .waitlist-section {
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+
+  .look-e .waitlist-pass.is-joined {
+    min-height: 250px;
+  }
+
+  .look-e .waitlist-pass-stamp {
+    top: 16px;
+    right: 22px;
+    width: 112px;
+    height: 112px;
+    font-size: 27px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look-e.is-step-about:not(.is-joined) .waitlist-section .waitlist-card,
+  .waitlist-page.look-e.is-stepped .waitlist-step.is-contact,
+  .waitlist-page.look-e.is-stepped .waitlist-step.is-about,
+  .look-e .waitlist-unlock-joined h1 {
+    animation: none !important;
+  }
+}
