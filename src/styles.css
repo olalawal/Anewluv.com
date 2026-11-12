@@ -7251,3 +7251,122 @@ body:has(.look-a) .site-header.slim {
 .look-a.is-joined .waitlist-pin {
   display: none;
 }
+
+/* r7: hidden form helpers take no room, so the 18+ row sits close to Join;
+   errors 13px with room under each field; the share link on its own line with
+   Copy link under it; success layouts fill the screen; A footer in the plum. */
+.waitlist-card form {
+  position: relative;
+}
+
+.waitlist-card .contact-honeypot {
+  position: absolute;
+}
+
+.waitlist-card .turnstile-widget {
+  margin-top: -12px;
+}
+
+.waitlist-card .waitlist-field-error {
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.waitlist-card form > label + label,
+.waitlist-card form > label + .waitlist-row {
+  margin-top: 6px;
+}
+
+.waitlist-share-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.waitlist-share-row button {
+  width: 100%;
+}
+
+.look-c .waitlist-photo figcaption {
+  display: none;
+}
+
+@media (min-width: 981px) {
+  .look-c .waitlist-intro h1 {
+    font-size: clamp(56px, 5.4vw, 88px);
+  }
+
+  .look-c .waitlist-points {
+    padding-top: 6px;
+  }
+
+  .look-c.is-joined .waitlist-card {
+    align-self: center;
+  }
+
+  .look-a .waitlist-card {
+    align-self: start;
+    margin-top: clamp(40px, 12vh, 140px);
+  }
+
+  .look-a.is-joined .waitlist-section::before {
+    background: linear-gradient(90deg, rgba(24, 10, 20, 0.78) 0%, rgba(24, 10, 20, 0.5) 38%, rgba(24, 10, 20, 0) 62%);
+  }
+}
+
+@media (max-width: 600px) {
+  .look-c.is-joined .waitlist-cover {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .waitlist-page .waitlist-done-head h2 {
+    font-size: 22px;
+  }
+
+  .look-a .waitlist-hero-photo,
+  .look-a .waitlist-section::before {
+    height: 320px;
+  }
+
+  .look-a.is-joined .waitlist-lead {
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  }
+}
+
+body:has(.look-a) footer {
+  border-top-color: transparent;
+  background: #1b0f18;
+  color: #e9dbe3;
+}
+
+body:has(.look-a) footer strong,
+body:has(.look-a) footer a {
+  color: #fff8fb;
+}
+
+body:has(.look-a) footer p {
+  color: #cdb8c4;
+}
+
+@media (min-width: 981px) {
+  /* A after a sign-up: no empty plum below; the plum footer follows on. */
+  .look-a.is-joined .waitlist-section {
+    min-height: 0;
+    padding-bottom: 72px;
+  }
+}
+
+/* A: the social pill keeps its own dark text on its light fill; no light strip under the footer. */
+body:has(.look-a) footer .social-links a {
+  color: #1f1722;
+}
+
+body:has(.look-a) {
+  background: #1b0f18;
+}
+
+@media (max-width: 600px) {
+  /* A phone: one white sheet under the photo, so the card and the points read as one surface. */
+  html:not([data-theme="dark"]) .look-a .waitlist-section {
+    background: #fff;
+  }
+}
