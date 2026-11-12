@@ -3089,12 +3089,12 @@ function WaitlistPage() {
     TURNSTILE_SITE_KEY ? "loading" : "unavailable",
   );
   const [submitState, setSubmitState] = React.useState(WAITLIST_IDLE);
-  // Look A on a phone asks in two short steps: city and email, then about you.
+  // Looks A and C on a phone ask in two short steps: city and email, then about you.
   // Wider screens show one form; the step state is then never left at "about".
-  const stepped = look === "a";
+  const stepped = look === "a" || look === "c";
   const [step, setStep] = React.useState("contact");
-  // Look A names a city that came in the link on one line; Change opens the chips.
-  const [cityOpen, setCityOpen] = React.useState(!(presetCity && look === "a"));
+  // A city that came in the link shows on one line (A and C); Change opens the chips.
+  const [cityOpen, setCityOpen] = React.useState(!(presetCity && stepped));
 
   const trimmedEmail = form.email.trim();
   // The first unanswered field and what to tell the person; null when the form is complete.
@@ -3382,7 +3382,7 @@ function WaitlistPage() {
                   />
                   {fieldError("email")}
                 </label>
-                {/* Phones on look A only (CSS): the first step ends here. */}
+                {/* Phones only (CSS): the first step ends here. */}
                 {stepped ? (
                   <button className="waitlist-continue" type="submit">
                     Continue

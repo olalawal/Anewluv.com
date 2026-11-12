@@ -8254,17 +8254,17 @@ html[data-theme="dark"] .waitlist-city-line span {
   }
 
   .look-a.is-stepped .waitlist-points,
-  body:has(.look-a.is-stepped) .waitlist-stickybar {
+  body:has(.waitlist-page.is-stepped) .waitlist-stickybar {
     display: none;
   }
 
-  .look-a.is-stepped .waitlist-card form {
+  .waitlist-page.is-stepped .waitlist-card form {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
-  .look-a.is-stepped .waitlist-step.is-contact,
-  .look-a.is-stepped .waitlist-step.is-about {
+  .waitlist-page.is-stepped .waitlist-step.is-contact,
+  .waitlist-page.is-stepped .waitlist-step.is-about {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
@@ -8272,17 +8272,17 @@ html[data-theme="dark"] .waitlist-city-line span {
     animation: waitlistStepIn 0.16s ease-out;
   }
 
-  .look-a.is-stepped.is-step-contact .waitlist-step.is-about,
-  .look-a.is-stepped.is-step-contact .waitlist-card form > button[type="submit"],
-  .look-a.is-stepped.is-step-about .waitlist-step.is-contact {
+  .waitlist-page.is-stepped.is-step-contact .waitlist-step.is-about,
+  .waitlist-page.is-stepped.is-step-contact .waitlist-card form > button[type="submit"],
+  .waitlist-page.is-stepped.is-step-about .waitlist-step.is-contact {
     display: none;
   }
 
-  .look-a.is-stepped.is-step-contact .waitlist-continue {
+  .waitlist-page.is-stepped.is-step-contact .waitlist-continue {
     display: flex;
   }
 
-  .look-a.is-stepped.is-step-about .waitlist-step-summary {
+  .waitlist-page.is-stepped.is-step-about .waitlist-step-summary {
     display: flex;
   }
 
@@ -8366,7 +8366,7 @@ html[data-theme="dark"] .waitlist-city-line span {
 }
 
 @media (max-width: 600px) {
-  .look-a.is-stepped.is-step-about .waitlist-step-label {
+  .waitlist-page.is-stepped.is-step-about .waitlist-step-label {
     display: block;
     margin: 0;
     color: #b0124f;
@@ -8376,37 +8376,37 @@ html[data-theme="dark"] .waitlist-city-line span {
     text-transform: uppercase;
   }
 
-  .look-a.is-stepped .waitlist-step-summary {
+  .waitlist-page.is-stepped .waitlist-step-summary {
     min-height: 50px;
   }
 
-  .look-a.is-stepped.is-step-about .waitlist-card form,
-  .look-a.is-stepped.is-step-about .waitlist-step.is-about {
+  .waitlist-page.is-stepped.is-step-about .waitlist-card form,
+  .waitlist-page.is-stepped.is-step-about .waitlist-step.is-about {
     gap: 11px;
   }
 
-  .look-a.is-stepped .waitlist-step-summary > span {
+  .waitlist-page.is-stepped .waitlist-step-summary > span {
     display: grid;
     gap: 1px;
   }
 
-  .look-a.is-stepped .waitlist-step-summary > span > span {
+  .waitlist-page.is-stepped .waitlist-step-summary > span > span {
     overflow: hidden;
     color: #5a5058;
     font-size: 13px;
     text-overflow: ellipsis;
   }
 
-  .look-a.is-stepped .waitlist-card .checkbox-row {
+  .waitlist-page.is-stepped .waitlist-card .checkbox-row {
     margin-top: 2px;
   }
 
-  .look-a.is-stepped .waitlist-card .checkbox-row input[type="checkbox"] {
+  .waitlist-page.is-stepped .waitlist-card .checkbox-row input[type="checkbox"] {
     width: 28px;
     height: 28px;
   }
 
-  .look-a.is-stepped .waitlist-continue span {
+  .waitlist-page.is-stepped .waitlist-continue span {
     margin-left: 8px;
   }
 
@@ -8522,4 +8522,95 @@ body:has(.look-a) footer .social-links a {
   border: 1px solid rgba(255, 248, 251, 0.3);
   background: transparent;
   color: #fff8fb;
+}
+
+/* ---- r16 (#520, look C): phones take A's two-step form (the masthead and photo stay
+   put; the headline steps aside for step 2); desktop puts the photo in a full-height
+   column on the left edge, with the headline and the form beside it. ---- */
+@media (max-width: 600px) {
+  .waitlist-page.look-c.is-stepped .waitlist-section {
+    row-gap: 16px;
+    padding-top: 20px;
+  }
+
+  .waitlist-page.look-c.is-stepped .waitlist-section .waitlist-photo,
+  .waitlist-page.look-c.is-stepped .waitlist-section .waitlist-photo img {
+    height: 176px;
+    min-height: 0;
+  }
+
+  .waitlist-page.look-c.is-stepped.is-step-about .waitlist-section {
+    grid-template-areas:
+      "photo"
+      "card"
+      "points";
+  }
+
+  .waitlist-page.look-c.is-stepped.is-step-about .waitlist-masthead,
+  .waitlist-page.look-c.is-stepped.is-step-about .waitlist-intro {
+    display: none;
+  }
+
+  .waitlist-page.look-c.is-stepped .waitlist-card {
+    padding: 18px 18px 20px;
+  }
+}
+
+@media (min-width: 981px) {
+  .waitlist-page.look-c .waitlist-section {
+    grid-template-columns: clamp(400px, 38vw, 620px) minmax(0, 1fr) minmax(380px, 420px);
+    grid-template-areas:
+      "photo mast mast"
+      "photo intro card"
+      "points points points";
+    grid-template-rows: auto 1fr auto;
+    gap: 24px clamp(28px, 3.4vw, 56px);
+    padding: 0 clamp(32px, 4vw, 64px) 40px 0;
+  }
+
+  .waitlist-page.look-c .waitlist-masthead {
+    margin-top: 28px;
+  }
+
+  .waitlist-page.look-c .waitlist-section .waitlist-photo {
+    position: relative;
+    grid-area: photo;
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
+    margin: 0 0 4px;
+  }
+
+  .waitlist-page.look-c .waitlist-section .waitlist-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 0 4px 4px 0;
+    object-fit: cover;
+    object-position: 53% 40%;
+  }
+
+  .waitlist-page.look-c .waitlist-intro {
+    padding-top: 8px;
+  }
+
+  .waitlist-page.look-c .waitlist-intro h1 {
+    font-size: clamp(50px, 4.8vw, 76px);
+  }
+
+  .waitlist-page.look-c .waitlist-lead {
+    font-size: 17px;
+  }
+
+  .waitlist-page.look-c.is-joined .waitlist-intro h1 {
+    font-size: clamp(42px, 3.8vw, 62px);
+    text-wrap: balance;
+  }
+
+  .waitlist-page.look-c .waitlist-points {
+    margin-left: clamp(32px, 4vw, 64px);
+  }
 }
