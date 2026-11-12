@@ -56,7 +56,7 @@ for (const profile of profiles) {
     await page.goto(`${SITE}/waitlist?city=${signup.city}&src=${signup.src}${look}`);
     await page.locator('select[name="city_slug"]').waitFor();
     if (index === 0) {
-      await page.getByRole("button", { name: "Accept" }).click().catch(() => {});
+      await page.getByRole("button", { name: /^(OK|Accept)$/ }).click().catch(() => {});
     }
     const selected = await page.locator('select[name="city_slug"]').inputValue();
     if (selected !== signup.city) throw new Error(`city preselect failed: ${selected}`);

@@ -3448,9 +3448,14 @@ function CookieNotice() {
 
   return (
     <aside className="cookie">
-      <span>This website uses cookies to understand site traffic and improve the experience.</span>
+      {/* Says what the site really does (#527): no tracking cookies; the waitlist
+          counts page views without a cookie and without storing an IP. */}
+      <span>
+        No tracking cookies here. We count waitlist page views without cookies and without
+        storing your IP; forms use a Cloudflare security check.
+      </span>
       <button onClick={acceptCookies} type="button">
-        Accept
+        OK
       </button>
     </aside>
   );
