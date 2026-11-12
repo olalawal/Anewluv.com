@@ -79,7 +79,8 @@ for (const profile of profiles) {
       if (await bar.isVisible().catch(() => false)) await bar.click();
       else await page.getByRole("button", { name: "Join the waitlist" }).click();
     };
-    if (index === 0) {
+    // Look clips judge the look: the error state is shown in the full run and in stills.
+    if (index === 0 && !LOOK) {
       // Show the error state once: pressing Join with no email names the field.
       await pressJoin();
       await page.locator(".waitlist-field-error").waitFor();
@@ -93,12 +94,23 @@ for (const profile of profiles) {
     // Age, gender and seeking are tap chips (radio buttons inside labels).
     const chip = (name, value) =>
       page.locator(`label.waitlist-chip:has(input[name="${name}"][value="${value}"])`);
-    await chip("age_band", signup.age).click();
-    await pause(250);
-    await chip("gender", signup.gender).click();
-    await pause(250);
-    await chip("seeking", signup.seeking).click();
-    await pause(250);
+    // A person scrolls smoothly to a field that is off screen (or under the phone's
+    // Join bar) before tapping it; Playwright alone would jump there.
+    const reach = async (locator) => {
+      const moved = await locator.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        if (box.top >= 80 && box.bottom <= window.innerHeight - 110) return false;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        return true;
+      });
+      if (moved) await pause(600);
+    };
+    for (const [name, value] of [["age_band", signup.age], ["gender", signup.gender], ["seeking", signup.seeking]]) {
+      await reach(chip(name, value));
+      await chip(name, value).click();
+      await pause(250);
+    }
+    await reach(page.locator('input[name="adult_confirmed"]'));
     await page.locator('input[name="adult_confirmed"]').check();
     await pause(500);
 

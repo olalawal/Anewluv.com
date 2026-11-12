@@ -7930,3 +7930,81 @@ html[data-theme="dark"] .look-c .waitlist-card .form-note {
   width: 100%;
   max-width: none;
 }
+
+/* ---- r12 (#520): the tick grows in without overshoot; the next steps read darker;
+   A phones keep the faces clear (headline only on the photo, the promise lives in the
+   Join bar), the cut row under the bar fades out, and the success card reaches the
+   screen bottom; A desktop centres the success card and heading. ---- */
+.waitlist-page .waitlist-done-icon {
+  animation: waitlistPop 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.waitlist-next li {
+  color: #4a4048;
+  font-size: 15px;
+}
+
+html[data-theme="dark"] .waitlist-next li {
+  color: rgba(255, 248, 251, 0.82);
+}
+
+@media (max-width: 600px) {
+  .look-a .waitlist-hero-photo,
+  .look-a .waitlist-section::before {
+    height: 270px;
+  }
+
+  .look-a .waitlist-hero-photo {
+    object-position: 50% 0%;
+  }
+
+  .look-a:not(.is-joined) .waitlist-lead {
+    display: none;
+  }
+
+  /* The row the bar cuts fades out instead of ending in a hard line. */
+  .waitlist-stickybar::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 28px;
+    background: linear-gradient(0deg, #fff, rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+
+  body:has(.look-c) .waitlist-stickybar::before {
+    background: linear-gradient(0deg, #fbf3ea, rgba(251, 243, 234, 0));
+  }
+
+  html[data-theme="dark"] .waitlist-stickybar::before {
+    background: linear-gradient(0deg, #1c1417, rgba(28, 20, 23, 0));
+  }
+
+  .waitlist-stickybar {
+    border-top: 0;
+  }
+
+  .waitlist-stickybar p {
+    color: #4a4048;
+    font-size: 13px;
+  }
+
+  /* Success: the card runs to the bottom of the screen; the footer follows below. */
+  .look-a.is-joined .waitlist-section {
+    min-height: 0;
+    padding-bottom: 0;
+  }
+
+  .look-a.is-joined .waitlist-card {
+    min-height: calc(100svh - 69px - 244px);
+  }
+}
+
+@media (min-width: 981px) {
+  .look-a.is-joined .waitlist-section .waitlist-card {
+    align-self: center;
+    margin-top: 0;
+  }
+}
