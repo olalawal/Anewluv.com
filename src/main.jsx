@@ -3217,13 +3217,23 @@ function WaitlistPage() {
     <main className={`page waitlist-page${look ? ` look-${look}` : ""}${joined ? " is-joined" : ""}`}>
       <section className="section waitlist-section">
         {look === "a" ? (
-          <img
-            alt=""
-            className="waitlist-hero-photo"
-            decoding="async"
-            fetchpriority="high"
-            src={lifestyleImages.park}
-          />
+          <>
+            {/* Desktop: a blurred copy fills the width, so the photo's edge fades into itself. */}
+            <img
+              alt=""
+              aria-hidden="true"
+              className="waitlist-hero-backdrop"
+              decoding="async"
+              src={lifestyleImages.park}
+            />
+            <img
+              alt=""
+              className="waitlist-hero-photo"
+              decoding="async"
+              fetchpriority="high"
+              src={lifestyleImages.park}
+            />
+          </>
         ) : null}
         {look === "b" ? (
           <svg aria-hidden="true" className="waitlist-heart" focusable="false" viewBox="0 0 100 92">

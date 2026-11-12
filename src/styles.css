@@ -7716,3 +7716,105 @@ html[data-theme="dark"] .look-c .waitlist-card .form-note {
     height: auto;
   }
 }
+
+/* ---- r10 (#520, look A first): A desktop photo fades into a blurred copy of itself
+   (no flat slab beside the card) and the card fits above the 800px fold; phones get
+   the one-line promise under the headline and a solid Join bar; a 44px 18+ row. ---- */
+.waitlist-hero-backdrop {
+  display: none;
+}
+
+@media (min-width: 981px) {
+  .look-a .waitlist-section {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .look-a .waitlist-hero-backdrop {
+    position: absolute;
+    inset: -40px;
+    z-index: -3;
+    display: block;
+    width: calc(100% + 80px);
+    height: calc(100% + 80px);
+    object-fit: cover;
+    object-position: 50% 30%;
+    filter: blur(28px) brightness(0.42) saturate(1.1);
+    /* Its own GPU layer: the blur is drawn once, not tile by tile as it scrolls in. */
+    will-change: transform;
+    transform: translateZ(0);
+  }
+
+  /* After a sign-up the page keeps its height: the footer does not jump up. */
+  .look-a.is-joined .waitlist-section {
+    min-height: calc(100vh - 77px);
+  }
+
+  /* ...and the heading keeps its line: the pin's room stays, empty. */
+  .look-a.is-joined .waitlist-pin {
+    display: inline-flex;
+    visibility: hidden;
+  }
+
+  /* The section padding is 44px smaller; the copy keeps its place under the faces. */
+  .look-a .waitlist-intro {
+    margin-top: clamp(174px, calc((100vw - 470px) * 0.31 - 66px), 364px);
+  }
+
+  .look-a .waitlist-section .waitlist-card {
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
+.waitlist-card .checkbox-row {
+  min-height: 44px;
+  align-items: center;
+}
+
+.waitlist-card .checkbox-row input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 600px) {
+  .look-a:not(.is-joined) .waitlist-lead {
+    display: block;
+    max-width: 34ch;
+    margin-top: 8px;
+    color: rgba(255, 248, 251, 0.92);
+    font-size: 15px;
+    line-height: 1.4;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  .look-a .waitlist-intro {
+    padding-bottom: 38px;
+  }
+
+  .look-a .waitlist-intro h1 {
+    font-size: 38px;
+  }
+
+  /* A solid bar: nothing of the form shows through it. */
+  .waitlist-stickybar {
+    background: #fff;
+    box-shadow: 0 -2px 10px rgba(31, 23, 34, 0.08);
+  }
+
+  body:has(.look-c) .waitlist-stickybar {
+    background: #fbf3ea;
+  }
+
+  html[data-theme="dark"] .waitlist-stickybar {
+    background: #1c1417;
+  }
+}
+
+/* A full 44px tap area for "Sign up someone else". */
+.waitlist-page .waitlist-another {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+}
