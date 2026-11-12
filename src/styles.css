@@ -8922,8 +8922,7 @@ body:has(.look-d) .site-header.slim .brand span {
   top: 0;
   left: 0;
   width: 100%;
-  height: 430px;
-  transition: height 0.32s ease;
+  height: 340px;
 }
 
 .look-d .waitlist-bold-photo {
@@ -9209,6 +9208,49 @@ body:has(.look-d) .site-header.slim .brand span {
     color: #f6c4d8 !important;
   }
 
+  .look-d.is-stepped.is-step-contact:not(.is-joined) .waitlist-step.is-contact::before {
+    content: "Step 1 of 2 · Your city and email";
+    color: #f6c4d8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .look-d .waitlist-card .form-note {
+    color: #dcc9d3;
+    font-size: 13px;
+  }
+
+  .look-d .waitlist-step-summary > span > span {
+    color: #e6d3dd !important;
+    font-size: 14px;
+  }
+
+  .look-d .waitlist-card input[type="email"]::placeholder {
+    color: #6b5b66;
+  }
+
+  .look-d .waitlist-card .checkbox-row input[type="checkbox"] {
+    flex: none;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    margin: 0;
+    border: 2px solid #e8327c;
+    border-radius: 7px;
+    background: rgba(255, 248, 251, 0.06);
+  }
+
+  .look-d .waitlist-card .checkbox-row input[type="checkbox"]:checked {
+    background: #e8327c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 8' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+  }
+
+  .look-d .waitlist-chip span {
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
   .look-d.is-stepped:not(.is-joined) .waitlist-card form::before {
     content: "";
     height: 4px;
@@ -9223,13 +9265,7 @@ body:has(.look-d) .site-header.slim .brand span {
 
   /* Step 2: the photo steps back to a band; the questions take the screen. */
   .look-d.is-step-about:not(.is-joined) .waitlist-section {
-    justify-content: flex-start;
-    padding-top: 150px;
-  }
-
-  .look-d.is-step-about:not(.is-joined) .waitlist-bold-photo,
-  .look-d.is-step-about:not(.is-joined) .waitlist-section::before {
-    height: 180px;
+    justify-content: flex-end;
   }
 
   .look-d.is-step-about:not(.is-joined) .waitlist-bold {
@@ -9253,12 +9289,7 @@ body:has(.look-d) .site-header.slim .brand span {
   /* Done: the photo comes back as a band; the tick draws once. */
   .look-d.is-joined .waitlist-section {
     justify-content: flex-start;
-    padding-top: 220px;
-  }
-
-  .look-d.is-joined .waitlist-bold-photo,
-  .look-d.is-joined .waitlist-section::before {
-    height: 300px;
+    padding-top: 236px;
   }
 
   .look-d.is-joined .waitlist-bold h1 {
@@ -9298,16 +9329,53 @@ body:has(.look-d) .site-header.slim .brand span {
 }
 
 .look-d .waitlist-done-icon {
-  width: 52px;
-  height: 52px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   background: #e8327c;
-  box-shadow: 0 0 0 6px rgba(232, 50, 124, 0.25);
+  box-shadow: 0 0 0 8px rgba(232, 50, 124, 0.28);
+  animation: waitlistBoldPop 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.look-d .waitlist-done-icon svg {
+  width: 34px;
+  height: 34px;
 }
 
 .look-d .waitlist-done-icon svg path {
   stroke-dasharray: 24;
-  animation: waitlistBoldDraw 0.5s 0.15s ease-out both;
+  animation: waitlistBoldDraw 0.3s 0.12s ease-out both;
+}
+
+.look-d.is-joined .waitlist-bold h1 span {
+  animation: none;
+}
+
+.look-d.is-joined .waitlist-bold h1,
+.look-d.is-joined .waitlist-bold-lead {
+  animation: waitlistBoldLine 0.3s ease-out both;
+}
+
+.look-d .waitlist-share-row button.is-copied {
+  background: #e8327c;
+}
+
+@keyframes waitlistBoldPop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes waitlistBoldLine {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
 }
 
 @media (min-width: 601px) and (max-width: 980px) {
@@ -9344,8 +9412,8 @@ body:has(.look-d) .site-header.slim .brand span {
 
   .look-d .waitlist-section::before {
     background:
-      linear-gradient(0deg, rgba(20, 8, 16, 0.92) 0%, rgba(20, 8, 16, 0.55) 40%, rgba(20, 8, 16, 0) 70%),
-      rgba(20, 8, 16, 0.36);
+      linear-gradient(0deg, rgba(20, 8, 16, 0.86) 0%, rgba(20, 8, 16, 0.45) 34%, rgba(20, 8, 16, 0) 60%),
+      rgba(20, 8, 16, 0.18);
   }
 
   .look-d .waitlist-bold {
@@ -9361,14 +9429,37 @@ body:has(.look-d) .site-header.slim .brand span {
     font-size: 19px;
   }
 
-  .look-d .waitlist-bold-promises li,
   .look-d .waitlist-bold-kicker {
     font-size: 14px;
   }
 
+  .look-d .waitlist-bold-chips {
+    gap: 6px;
+  }
+
   .look-d .waitlist-bold-chips button {
     min-height: 40px;
+    padding: 0 12px;
+    background: rgba(20, 8, 16, 0.55);
     font-size: 15px;
+  }
+
+  .look-d .waitlist-bold h1 {
+    margin-top: 24px;
+    text-shadow: 0 2px 24px rgba(20, 8, 16, 0.45);
+  }
+
+  .look-d .waitlist-bold-promises li {
+    font-size: 15px;
+  }
+
+  .look-d .waitlist-chip-stack {
+    gap: 16px;
+  }
+
+  .look-d .waitlist-card .form-note {
+    color: #4a4048;
+    font-size: 14px;
   }
 
   .look-d .waitlist-section .waitlist-card {
@@ -9396,7 +9487,10 @@ body:has(.look-d) .site-header.slim .brand span {
 @media (prefers-reduced-motion: reduce) {
   .waitlist-bold h1 span,
   .waitlist-bold-chips button i::after,
+  .look-d .waitlist-done-icon,
   .look-d .waitlist-done-icon svg path,
+  .look-d.is-joined .waitlist-bold h1,
+  .look-d.is-joined .waitlist-bold-lead,
   .look-d .waitlist-section .waitlist-card {
     animation: none !important;
   }
@@ -9404,5 +9498,397 @@ body:has(.look-d) .site-header.slim .brand span {
   .look-d .waitlist-bold-photo,
   .look-d .waitlist-section::before {
     transition: none;
+  }
+}
+
+/* ---- Look D round 2: the light website header stays; the seam under it is solved in
+   the layout (ORCH 2026-11-12). ?v=1 light page with a framed photo, ?v=2 a light city
+   band under the header over the photo stage, ?v=3 a light sheet under a bright photo.
+   The city chips sit on a light ground in all three. ---- */
+.look-d .waitlist-bold-kicker {
+  color: #b8215f;
+  text-shadow: none;
+}
+
+.look-d .waitlist-bold-chips button {
+  border-color: rgba(31, 23, 34, 0.22);
+  background: #fff;
+  color: #1f1722;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.look-d .waitlist-bold-chips button.is-else {
+  border-color: rgba(31, 23, 34, 0.32);
+  color: #5a4a55;
+}
+
+.look-d .waitlist-bold-chips button[aria-pressed="true"] {
+  border-color: #e8327c;
+  background: #e8327c;
+  color: #fff;
+}
+
+.look-d .waitlist-bold-chips button:disabled:not([aria-pressed="true"]) {
+  opacity: 0.55;
+}
+
+.look-d .waitlist-bold-chips button:disabled {
+  cursor: default;
+}
+
+.look-d .waitlist-bold-cities .waitlist-field-error {
+  color: #c0245f;
+}
+
+/* Light page text (v1, v3). */
+.waitlist-page.look-d:is(.bold-v1, .bold-v3) {
+  background: #fffafd;
+}
+
+.look-d:is(.bold-v1, .bold-v3) .waitlist-section {
+  background: #fffafd;
+  color: #1f1722;
+}
+
+.look-d:is(.bold-v1, .bold-v3) .waitlist-bold h1 {
+  color: #1f1722;
+  text-shadow: none;
+}
+
+.look-d:is(.bold-v1, .bold-v3) .waitlist-bold h1 span.is-city {
+  color: #e8327c;
+}
+
+.look-d:is(.bold-v1, .bold-v3) .waitlist-bold-lead {
+  color: #4a3d46;
+}
+
+.look-d:is(.bold-v1, .bold-v3) .waitlist-bold-promises li {
+  color: #3d3139;
+}
+
+/* v1: light page; the photo is a framed panel between the headline and the form. */
+.look-d.bold-v1 .waitlist-section {
+  justify-content: flex-start;
+  padding-top: 20px;
+}
+
+.look-d.bold-v1 .waitlist-section::before {
+  display: none;
+}
+
+.look-d.bold-v1 .waitlist-bold {
+  order: 1;
+}
+
+.look-d.bold-v1 .waitlist-bold-photo {
+  position: relative;
+  order: 2;
+  flex: none;
+  height: 148px;
+  border-radius: 18px;
+}
+
+.look-d.bold-v1 .waitlist-section .waitlist-card {
+  order: 3;
+}
+
+/* v3: a bright photo with no overlay; a light sheet with rounded top corners rises
+   over its bottom edge and carries the words and the form. */
+.look-d.bold-v3 .waitlist-bold-photo {
+  height: 232px;
+}
+
+.look-d.bold-v3 .waitlist-section {
+  justify-content: flex-start;
+  padding-top: 228px;
+}
+
+.look-d.bold-v3 .waitlist-section::before {
+  top: 208px;
+  bottom: 0;
+  height: auto;
+  border-radius: 24px 24px 0 0;
+  background: #fffafd;
+  box-shadow: 0 -10px 30px rgba(20, 8, 16, 0.18);
+}
+
+/* v2: a light band under the header holds the city picker; the photo stage starts at
+   its hard bottom edge. */
+.look-d.bold-v2 .waitlist-bold {
+  position: static;
+}
+
+.look-d.bold-v2 .waitlist-bold > :not(.waitlist-bold-cities) {
+  position: relative;
+  z-index: 2;
+}
+
+.look-d.bold-v2 .waitlist-bold-cities {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  height: var(--bold-band, 132px);
+  padding: 14px 20px 0;
+  background: #fff1f6;
+}
+
+.look-d.bold-v2 .waitlist-bold-photo,
+.look-d.bold-v2 .waitlist-section::before {
+  top: var(--bold-band, 132px);
+  height: 300px;
+}
+
+.look-d.bold-v2 .waitlist-section::before {
+  background: linear-gradient(180deg, rgba(20, 8, 16, 0) 0%, rgba(20, 8, 16, 0.1) 35%, rgba(20, 8, 16, 0.72) 66%, #140810 100%);
+}
+
+.look-d.bold-v2 .waitlist-bold h1 {
+  margin-top: 0;
+}
+
+/* The form on a light ground (v1, v3; phones and tablets). */
+@media (max-width: 980px) {
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-section .waitlist-card,
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-done,
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-chips legend,
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-card .checkbox-row,
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-step-summary {
+    color: #1f1722;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-card input[type="email"] {
+    border: 1.5px solid rgba(31, 23, 34, 0.24);
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-card .waitlist-field-error {
+    color: #c0245f;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-card .form-note {
+    color: #5a4a55;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-card .form-note a,
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-step-summary button,
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-another {
+    color: #c0245f;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-chip span {
+    border-color: rgba(31, 23, 34, 0.22);
+    background: #fff;
+    color: #1f1722;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-chip input:checked + span {
+    border-color: #e8327c;
+    background: #e8327c;
+    color: #fff;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-card .checkbox-row {
+    border-color: rgba(31, 23, 34, 0.18);
+    background: #fff;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-card .checkbox-row input[type="checkbox"]:not(:checked) {
+    background: #fff;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-step-summary {
+    background: #f6e9ef;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-step-summary > span > span,
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-share p,
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-next li {
+    color: #4a3d46 !important;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-step-label,
+  .look-d:is(.bold-v1, .bold-v3).is-stepped.is-step-contact:not(.is-joined) .waitlist-step.is-contact::before {
+    color: #b8215f !important;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3).is-step-about:not(.is-joined) .waitlist-step-label::after {
+    color: #1f1722;
+  }
+
+  .look-d:is(.bold-v1, .bold-v3).is-stepped:not(.is-joined) .waitlist-card form::before {
+    background-color: rgba(31, 23, 34, 0.12);
+  }
+
+  .look-d:is(.bold-v1, .bold-v3) .waitlist-share-link {
+    border-color: rgba(31, 23, 34, 0.18);
+    background: #fff;
+    color: #1f1722;
+  }
+
+  .look-d.bold-v1.is-joined .waitlist-section,
+  .look-d.bold-v1.is-step-about:not(.is-joined) .waitlist-section {
+    justify-content: flex-start;
+    padding-top: 20px;
+  }
+
+  .look-d.bold-v3.is-joined .waitlist-section,
+  .look-d.bold-v3.is-step-about:not(.is-joined) .waitlist-section {
+    justify-content: flex-start;
+    padding-top: 228px;
+  }
+
+  .look-d.bold-v2.is-joined .waitlist-section {
+    padding-top: calc(var(--bold-band, 132px) + 168px);
+  }
+}
+
+/* Desktop variants. */
+@media (min-width: 981px) {
+  /* v1: light page; words and a framed photo strip on the left, the form panel right. */
+  .look-d.bold-v1 .waitlist-section {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "bold card"
+      "photo card";
+    align-items: start;
+    row-gap: 28px;
+    padding: 56px 120px;
+  }
+
+  .look-d.bold-v1 .waitlist-bold-photo {
+    grid-area: photo;
+    width: 100%;
+    height: 100%;
+    min-height: 200px;
+    border-radius: 22px;
+  }
+
+  .look-d.bold-v1 .waitlist-section .waitlist-card {
+    border: 1px solid rgba(31, 23, 34, 0.12);
+    box-shadow: 0 24px 50px rgba(31, 23, 34, 0.12);
+  }
+
+  .look-d.bold-v1 .waitlist-bold h1 {
+    font-size: 80px;
+  }
+
+  /* v2: one light band across the top holds the city picker in a single row. */
+  .look-d.bold-v2 .waitlist-section {
+    padding-top: calc(72px + 72px);
+  }
+
+  .look-d.bold-v2 .waitlist-bold-cities {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    height: 72px;
+    padding: 0 120px;
+  }
+
+  .look-d.bold-v2 .waitlist-bold-kicker {
+    margin: 0;
+  }
+
+  .look-d.bold-v2 .waitlist-bold-photo,
+  .look-d.bold-v2 .waitlist-section::before {
+    top: 72px;
+    height: calc(100% - 72px);
+  }
+
+  .look-d.bold-v2 .waitlist-section::before {
+    background:
+      linear-gradient(0deg, rgba(20, 8, 16, 0.86) 0%, rgba(20, 8, 16, 0.45) 34%, rgba(20, 8, 16, 0) 60%),
+      rgba(20, 8, 16, 0.18);
+  }
+
+  /* v3: a bright photo across the top; the light sheet below holds the words, and the
+     form panel stands across the edge between them. */
+  .look-d.bold-v3 .waitlist-section {
+    padding: 0 120px 56px;
+  }
+
+  .look-d.bold-v3 .waitlist-bold-photo,
+  .look-d.bold-v3.is-joined .waitlist-bold-photo {
+    height: 380px;
+  }
+
+  .look-d.bold-v3 .waitlist-section::before,
+  .look-d.bold-v3.is-joined .waitlist-section::before {
+    top: 356px;
+    height: auto;
+  }
+
+  .look-d.bold-v3 .waitlist-bold h1 {
+    font-size: 72px;
+  }
+
+  .look-d.bold-v3 .waitlist-section .waitlist-card {
+    align-self: end;
+    border: 1px solid rgba(31, 23, 34, 0.1);
+  }
+}
+
+/* The waitlist sets no cookies (no analytics or cookie writes in the site code), so
+   look D shows no cookie notice over its form. */
+body:has(.look-d) .cookie {
+  display: none;
+}
+
+@media (min-width: 981px) {
+  .look-d.bold-v1 .waitlist-section {
+    height: calc(100vh - 65px);
+    min-height: 640px;
+  }
+
+  .look-d.bold-v1 .waitlist-bold-photo {
+    min-height: 0;
+  }
+
+  .look-d.bold-v3 .waitlist-section {
+    align-items: start;
+    padding-top: 332px;
+  }
+
+  .look-d.bold-v3 .waitlist-bold-photo,
+  .look-d.bold-v3.is-joined .waitlist-bold-photo {
+    height: 300px;
+  }
+
+  .look-d.bold-v3 .waitlist-section::before,
+  .look-d.bold-v3.is-joined .waitlist-section::before {
+    top: 280px;
+  }
+
+  .look-d.bold-v3 .waitlist-section .waitlist-card {
+    align-self: start;
+    margin-top: -232px;
+  }
+}
+
+@media (min-width: 981px) {
+  .look-d.bold-v3 .waitlist-bold-photo {
+    object-position: 50% 20%;
+  }
+}
+
+/* v2 step 2: the light city band stays under the header (no dark strip). */
+@media (max-width: 980px) {
+  .look-d.bold-v2.is-step-about:not(.is-joined) .waitlist-bold {
+    display: block;
+  }
+
+  .look-d.bold-v2.is-step-about:not(.is-joined) .waitlist-bold > :not(.waitlist-bold-cities) {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  /* v2 step 2: the questions start over the photo, so it dims evenly behind them. */
+  .look-d.bold-v2.is-step-about:not(.is-joined) .waitlist-section::before {
+    background: linear-gradient(180deg, rgba(20, 8, 16, 0.62) 0%, rgba(20, 8, 16, 0.84) 45%, #140810 100%);
   }
 }

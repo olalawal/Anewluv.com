@@ -62,7 +62,8 @@ for (const profile of profiles) {
     await page.goto(`${SITE}/waitlist?city=${signup.city}&src=${signup.src}${look}`);
     await page.locator('input[name="city_slug"]').first().waitFor({ state: "attached" });
     if (index === 0) {
-      await page.getByRole("button", { name: /^(OK|Accept)$/ }).click().catch(() => {});
+      // Looks that show no cookie notice (D, E) have no button: do not wait for one.
+      await page.getByRole("button", { name: /^(OK|Accept)$/ }).click({ timeout: 1500 }).catch(() => {});
     }
     const selected = await page
       .locator('input[name="city_slug"]:checked')
@@ -71,7 +72,7 @@ for (const profile of profiles) {
     if (selected !== signup.city) throw new Error(`city preselect failed: ${selected}`);
     // The phone cookie banner sits at the end of the page; start from the top.
     await page.evaluate(() => window.scrollTo(0, 0));
-    await pause(1600);
+    await pause(LOOK ? 1100 : 1600);
     // On a phone, Join is pressed where a person would: the bar at the bottom of the
     // screen while it shows (clicking the form's own button would scroll the page to it).
     const pressJoin = async () => {
@@ -136,7 +137,7 @@ for (const profile of profiles) {
       if (done) break;
     }
     await success.waitFor({ timeout: 15000 });
-    await pause(1500);
+    await pause(LOOK ? 1200 : 1500);
     await page.getByRole("button", { name: "Copy link" }).click();
     await page.getByRole("button", { name: "Copied" }).waitFor();
     // Look clips end soon after the copy (the owner's rule: little idle padding).
