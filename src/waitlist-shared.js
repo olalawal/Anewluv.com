@@ -10,8 +10,8 @@ export const WAITLIST_CITIES = cities;
 // may name its look ("look": "a" or "c"); a city without one, or no city, gets
 // the default A. `?look=` overrides for tests and reviews only.
 // D (#520 concept 3 "Bold") and E (concept 1 "Unlock your city") are candidates for
-// the board, reached only by ?look=d / ?look=e.
-export const WAITLIST_LOOK_IDS = ["a", "b", "c", "d", "e"];
+// the board, reached only by ?look=d / ?look=e; F (concept 2 "Conversation") by ?look=f.
+export const WAITLIST_LOOK_IDS = ["a", "b", "c", "d", "e", "f"];
 export const WAITLIST_DEFAULT_LOOK = "a";
 export function waitlistLookFor({ requested, citySlug } = {}) {
   const asked = String(requested ?? "").toLowerCase();

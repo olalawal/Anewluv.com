@@ -88,14 +88,32 @@ for (const profile of profiles) {
       await pause(1400);
     }
 
+    // Age, gender and seeking are tap chips (radio buttons inside labels).
+    const chip = (name, value) =>
+      page.locator(`label.waitlist-chip:has(input[name="${name}"][value="${value}"])`);
+    const convo = LOOK === "f";
+    if (convo) {
+      // Look F asks one question at a time: Continue sends the city from the link,
+      // then one tap per answer once Anewluv has "typed" the question; email last.
+      const typed = () => page.locator(".convo-bubble.is-typing").waitFor({ state: "detached" });
+      await typed();
+      await pause(1200);
+      await page.locator(".convo-send").click();
+      for (const [name, value] of [["gender", signup.gender], ["seeking", signup.seeking], ["age_band", signup.age]]) {
+        await typed();
+        await pause(700);
+        await chip(name, value).click();
+        await pause(300);
+      }
+      await page.locator('input[name="email"]').waitFor();
+      await typed();
+      await pause(700);
+    }
     // Look clips type a plain demo address (reserved example.com domain, mock server only).
     const email = LOOK
       ? `maya${Date.now() % 1000}@example.com`
       : signup.email.replace("{p}", `${profile.name}${LOOK}${Date.now() % 100000}`);
     await page.locator('input[name="email"]').pressSequentially(email, { delay: 45 });
-    // Age, gender and seeking are tap chips (radio buttons inside labels).
-    const chip = (name, value) =>
-      page.locator(`label.waitlist-chip:has(input[name="${name}"][value="${value}"])`);
     // A person scrolls smoothly to a field that is off screen (or under the phone's
     // Join bar) before tapping it; Playwright alone would jump there.
     const reach = async (locator) => {
@@ -117,7 +135,7 @@ for (const profile of profiles) {
       await next.click();
       await pause(900);
     }
-    for (const [name, value] of [["age_band", signup.age], ["gender", signup.gender], ["seeking", signup.seeking]]) {
+    for (const [name, value] of convo ? [] : [["age_band", signup.age], ["gender", signup.gender], ["seeking", signup.seeking]]) {
       await reach(chip(name, value));
       await chip(name, value).click();
       await pause(250);

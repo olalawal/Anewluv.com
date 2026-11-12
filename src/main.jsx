@@ -3402,6 +3402,344 @@ const WAITLIST_LOOKS = {
 const WAITLIST_PILOT_CITIES = WAITLIST_CITIES.filter((city) => city.slug !== "other");
 const cityShortName = (city) => (city?.label || "").split(",")[0];
 
+// Look F, concept 2 "Conversation" (#520): the sign-up as a short chat with Anewluv,
+// one question at a time with the email last; each answer becomes the person's own
+// reply bubble. No numbers on this look. Reached only by ?look=f.
+const CONVO_FIELDS = ["city_slug", "gender", "seeking", "age_band", "email"];
+const CONVO_LAST = CONVO_FIELDS.length - 1;
+const CONVO_REPLIES = {
+  gender: { man: "I'm a man", nonbinary: "I'm nonbinary", woman: "I'm a woman" },
+  seeking: {
+    everyone: "I'd like to meet everyone",
+    men: "I'd like to meet men",
+    women: "I'd like to meet women",
+  },
+};
+const CONVO_ASK = {
+  age_band: "Choose your age range.",
+  city_slug: "Choose your city.",
+  gender: "Choose who you are.",
+  seeking: "Choose who you want to meet.",
+};
+const CONVO_HEART =
+  "M50 88C22 66 4 50 4 28 4 14 15 4 28 4c9 0 17 5 22 13C55 9 63 4 72 4c13 0 24 10 24 24 0 22-18 38-46 60z";
+const reducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+const namedCity = (slug) => {
+  const city = findWaitlistCity(slug);
+  return city && city.slug !== "other" ? cityShortName(city) : "";
+};
+
+function convoQuestion(turn, cityName) {
+  if (turn === 0) return "Hi! Which city do you want to date in?";
+  if (turn === 1) return cityName ? `${cityName}, nice. Who are you?` : "Got it. Who are you?";
+  if (turn === 2) return "And who would you like to meet?";
+  if (turn === 3) return "Which age range are you in?";
+  return `Last one: your email. We write once, when ${cityName || "your city"} opens. Nothing before.`;
+}
+
+function convoReply(field, value) {
+  if (field === "city_slug") return namedCity(value) || "Somewhere else";
+  return CONVO_REPLIES[field]?.[value] || value;
+}
+
+// The next question still unanswered after `turn` (the email question is always last).
+function nextOpenTurn(answers, turn) {
+  for (let next = turn + 1; next < CONVO_LAST; next += 1) {
+    if (!answers[CONVO_FIELDS[next]]) return next;
+  }
+  return CONVO_LAST;
+}
+
+function WaitlistConversation({
+  children,
+  emailError,
+  form,
+  joined,
+  missing,
+  onAnother,
+  onSend,
+  submitting,
+  updateField,
+}) {
+  const [turn, setTurn] = React.useState(0);
+  const [typing, setTyping] = React.useState(() => !reducedMotion());
+  const [error, setError] = React.useState(null); // [field, message]
+  // The answers as sent: the page clears its fields after a sign-up, the chat keeps them.
+  const [sent, setSent] = React.useState(null);
+  const threadRef = React.useRef(null);
+  const advanceTimer = React.useRef(0);
+  const answers = sent || form;
+  const cityName = namedCity(answers.city_slug);
+
+  // Each new Anewluv line is "typed" for a moment first.
+  React.useEffect(() => {
+    if (reducedMotion()) return undefined;
+    setTyping(true);
+    const timer = window.setTimeout(() => setTyping(false), 600);
+    return () => window.clearTimeout(timer);
+  }, [turn, joined]);
+
+  // The newest line stays in view at the bottom of the thread.
+  React.useEffect(() => {
+    const thread = threadRef.current;
+    thread?.scrollTo({ behavior: reducedMotion() ? "auto" : "smooth", top: thread.scrollHeight });
+  }, [turn, typing, joined]);
+
+  React.useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
+
+  // "Sign up someone else" starts the chat again at the first question.
+  const wasJoined = React.useRef(joined);
+  React.useEffect(() => {
+    if (wasJoined.current && !joined) {
+      setSent(null);
+      setTurn(0);
+    }
+    wasJoined.current = joined;
+  }, [joined]);
+
+  // A reply tap sends that answer after a beat, like a message.
+  const pickReply = (event) => {
+    updateField(event);
+    setError(null);
+    const next = { ...form, [event.target.name]: event.target.value };
+    window.clearTimeout(advanceTimer.current);
+    advanceTimer.current = window.setTimeout(() => setTurn(nextOpenTurn(next, turn)), 300);
+  };
+  const goBack = (to) => {
+    window.clearTimeout(advanceTimer.current);
+    setError(null);
+    setTurn(to);
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (submitting) return;
+    const field = CONVO_FIELDS[turn];
+    if (turn < CONVO_LAST) {
+      if (form[field]) goBack(nextOpenTurn(form, turn));
+      else setError([field, CONVO_ASK[field]]);
+      return;
+    }
+    if (missing) {
+      const back = CONVO_FIELDS.indexOf(missing[0]);
+      if (back >= 0 && back < CONVO_LAST) setTurn(back);
+      setError(missing);
+      return;
+    }
+    setError(null);
+    setSent({ ...form, email: form.email.trim() });
+    if (!(await onSend())) setSent(null);
+  };
+
+  const errorFor = (name) =>
+    error && error[0] === name ? (
+      <span className="waitlist-field-error" id={`waitlist-error-${name}`} role="alert">
+        {error[1]}
+      </span>
+    ) : null;
+  const invalid = (name) => (error && error[0] === name ? true : undefined);
+  const chips = (name, legend, options) => (
+    <ChoiceChips
+      className="is-quick"
+      error={errorFor(name)}
+      invalid={invalid(name)}
+      legend={legend}
+      name={name}
+      onChange={pickReply}
+      options={options}
+      value={form[name]}
+    />
+  );
+
+  const answered = joined ? CONVO_FIELDS.length : turn;
+  const thread = [];
+  for (let index = 0; index < answered; index += 1) {
+    const field = CONVO_FIELDS[index];
+    const reply = convoReply(field, answers[field]);
+    thread.push(
+      <p className="convo-bubble is-anewluv" key={`q${index}`}>
+        {convoQuestion(index, cityName)}
+      </p>,
+      <button
+        aria-label={`${reply}. Change this answer`}
+        className="convo-bubble is-you"
+        disabled={joined || submitting}
+        key={`a${index}`}
+        onClick={() => goBack(index)}
+        type="button"
+      >
+        {reply}
+      </button>,
+    );
+  }
+  const typingBubble = (
+    <p aria-label="Anewluv is typing" className="convo-bubble is-anewluv is-typing" key="typing">
+      <i />
+      <i />
+      <i />
+    </p>
+  );
+  if (typing) thread.push(typingBubble);
+  else if (joined) {
+    thread.push(
+      <p className="convo-bubble is-anewluv is-done" key="done">
+        Done. You're on the list for {cityName || "your city"}.
+      </p>,
+      <p className="convo-bubble is-anewluv" key="share">
+        Know someone there? Send them the link. More sign-ups bring {cityName || "your city"} closer.
+      </p>,
+    );
+  } else {
+    thread.push(
+      <p className="convo-bubble is-anewluv" key={`q${turn}`}>
+        {convoQuestion(turn, cityName)}
+      </p>,
+    );
+  }
+
+  return (
+    <div className={`convo is-turn-${joined ? "done" : turn}`}>
+      <div className={`convo-hero${turn > 0 && !joined ? " is-folded" : ""}`}>
+        <img
+          alt="Four friends laughing together over their phones outdoors"
+          className="convo-hero-photo"
+          decoding="async"
+          fetchpriority="high"
+          src="/assets/dating-friends-phones-1920.webp"
+        />
+        <div className="convo-hero-words">
+          <p className="convo-eyebrow">Anewluv waitlist</p>
+          <h1>
+            {joined ? (cityName ? `You're in, ${cityName}.` : "You're on the list.") : "Let's get you in first."}
+            {/* Small hearts rise from the headline once, after joining. */}
+            {joined ? (
+              <span aria-hidden="true" className="convo-burst">
+                {Array.from({ length: 10 }, (_, index) => (
+                  <i key={index} />
+                ))}
+              </span>
+            ) : null}
+          </h1>
+          <p className="convo-hero-sub">
+            {joined
+              ? `One email when Anewluv opens in ${cityName || "your city"}. Nothing before.`
+              : "Five quick answers. One email when Anewluv opens in your city."}
+          </p>
+        </div>
+      </div>
+      <div className="convo-card">
+        <div className="convo-head">
+          <span aria-hidden="true" className="convo-avatar">
+            <svg focusable="false" viewBox="0 0 100 92">
+              <path d={CONVO_HEART} />
+            </svg>
+          </span>
+          <p className="convo-who">
+            <strong>Anewluv</strong>
+            <span>Waitlist · {cityName || "your city"}</span>
+          </p>
+          <p className="convo-progress">
+            <span>{joined ? "All done" : `${turn + 1} of ${CONVO_FIELDS.length}`}</span>
+            <span aria-hidden="true" className="convo-segments">
+              {CONVO_FIELDS.map((field, index) => (
+                <i className={joined || index < turn ? "is-done" : index === turn ? "is-now" : undefined} key={field} />
+              ))}
+            </span>
+          </p>
+        </div>
+        <div aria-live="polite" className="convo-thread" ref={threadRef} role="log">
+          <p className="convo-note">Your answers are counted, never shown to anyone.</p>
+          {thread}
+        </div>
+        {joined ? (
+          <div className="convo-composer is-done">
+            <WaitlistDone
+              citySlug={answers.city_slug}
+              nativeShare
+              onAnother={onAnother}
+              shareText={cityName ? `Send the link to a friend in ${cityName}.` : "Send the link to a friend."}
+            />
+          </div>
+        ) : (
+          <form className="convo-composer" id="waitlist-form" noValidate onSubmit={submit}>
+            {turn === 0
+              ? chips(
+                  "city_slug",
+                  "Your city",
+                  WAITLIST_CITIES.map((city) => [city.slug, namedCity(city.slug) || "Somewhere else"]),
+                )
+              : null}
+            {turn === 1 ? chips("gender", "I am a", WAITLIST_GENDERS) : null}
+            {turn === 2 ? chips("seeking", "I want to meet", WAITLIST_SEEKING) : null}
+            {turn === 3 ? chips("age_band", "Age", WAITLIST_AGE_BANDS) : null}
+            {turn === CONVO_LAST ? (
+              <>
+                <label className="convo-email">
+                  Email
+                  <input
+                    aria-describedby={invalid("email") ? "waitlist-error-email" : undefined}
+                    aria-invalid={invalid("email") || (emailError ? true : undefined)}
+                    autoComplete="email"
+                    inputMode="email"
+                    maxLength={254}
+                    name="email"
+                    onChange={updateField}
+                    placeholder="you@example.com"
+                    required
+                    type="email"
+                    value={form.email}
+                  />
+                  {errorFor("email") || emailError}
+                </label>
+                <label className="convo-adult">
+                  <input
+                    aria-describedby={invalid("adult_confirmed") ? "waitlist-error-adult_confirmed" : undefined}
+                    aria-invalid={invalid("adult_confirmed")}
+                    checked={form.adult_confirmed}
+                    name="adult_confirmed"
+                    onChange={(event) => {
+                      updateField(event);
+                      if (error?.[0] === "adult_confirmed") setError(null);
+                    }}
+                    type="checkbox"
+                  />
+                  <span>I am 18 or older</span>
+                  {errorFor("adult_confirmed")}
+                </label>
+              </>
+            ) : null}
+            <ul className="convo-promises">
+              <li>One city at a time</li>
+              <li>One email</li>
+              <li>Counts only</li>
+            </ul>
+            {children}
+            <button aria-busy={submitting} className="convo-send" type="submit">
+              {submitting ? (
+                <>
+                  <span aria-hidden="true" className="waitlist-spinner" />
+                  Joining...
+                </>
+              ) : turn === CONVO_LAST ? (
+                "Join the waitlist"
+              ) : (
+                <>
+                  Continue <span aria-hidden="true">→</span>
+                </>
+              )}
+            </button>
+            <p className="form-note">
+              Free to join. One email when your city opens; no spam, no sharing.{" "}
+              <a href="/privacy-policy#waitlist">Privacy</a>
+            </p>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function WaitlistPage() {
   const params = React.useMemo(() => new URLSearchParams(window.location.search), []);
   const rawCity = params.get("city") || "";
@@ -3478,41 +3816,17 @@ function WaitlistPage() {
     );
   }, []);
 
-  const handleSubmit = React.useCallback(
-    async (event) => {
-      event.preventDefault();
-      if (submitState.status === "submitting") return;
-      const contactMissing = missing && WAITLIST_CONTACT_FIELDS.includes(missing[0]);
-      if (splitSteps() && step === "contact" && !contactMissing) {
-        setSubmitState(WAITLIST_IDLE);
-        setStep("about");
-        return;
-      }
-      if (missing) {
-        const [field, message] = missing;
-        if (WAITLIST_CONTACT_FIELDS.includes(field)) setStep("contact");
-        if (field === "city_slug") setCityOpen(true);
-        setSubmitState({ ...WAITLIST_IDLE, status: "error", errorMessage: message, errorField: field });
-        // A chip group comes back as a list of radios: focus its first chip.
-        const target = formRef.current?.elements.namedItem(field);
-        const control = target?.tagName ? target : target?.[0];
-        control?.focus({ preventScroll: true });
-        // If the whole field (its label line holds the message) is hidden or under the
-        // sticky header, centre it; otherwise the page stays still.
-        const block = control?.closest("label, fieldset") || control;
-        const box = block?.getBoundingClientRect();
-        if (box && (box.top < 96 || box.bottom > window.innerHeight)) {
-          block.scrollIntoView({ block: "center" });
-        }
-        return;
-      }
+  // Sends a complete sign-up (every look); true when the server took it.
+  const sendSignup = React.useCallback(
+    async () => {
+      if (submitState.status === "submitting") return false;
       if (!turnstileToken) {
         setSubmitState({
           ...WAITLIST_IDLE,
           status: "error",
           errorMessage: "The security check is still loading. Try again in a moment.",
         });
-        return;
+        return false;
       }
 
       const citySlug = form.city_slug;
@@ -3546,7 +3860,7 @@ function WaitlistPage() {
           seeking: "",
           adult_confirmed: false,
         }));
-        return;
+        return true;
       }
 
       const messages = {
@@ -3564,8 +3878,42 @@ function WaitlistPage() {
           messages[response?.code] || "We couldn't add you right now. Try again later.",
         errorField: response?.code === "invalid_email" ? "email" : "",
       });
+      return false;
     },
-    [form, missing, sourceTag, splitSteps, step, submitState.status, trimmedEmail, turnstileToken],
+    [form, sourceTag, submitState.status, trimmedEmail, turnstileToken],
+  );
+
+  const handleSubmit = React.useCallback(
+    async (event) => {
+      event.preventDefault();
+      if (submitState.status === "submitting") return;
+      const contactMissing = missing && WAITLIST_CONTACT_FIELDS.includes(missing[0]);
+      if (splitSteps() && step === "contact" && !contactMissing) {
+        setSubmitState(WAITLIST_IDLE);
+        setStep("about");
+        return;
+      }
+      if (missing) {
+        const [field, message] = missing;
+        if (WAITLIST_CONTACT_FIELDS.includes(field)) setStep("contact");
+        if (field === "city_slug") setCityOpen(true);
+        setSubmitState({ ...WAITLIST_IDLE, status: "error", errorMessage: message, errorField: field });
+        // A chip group comes back as a list of radios: focus its first chip.
+        const target = formRef.current?.elements.namedItem(field);
+        const control = target?.tagName ? target : target?.[0];
+        control?.focus({ preventScroll: true });
+        // If the whole field (its label line holds the message) is hidden or under the
+        // sticky header, centre it; otherwise the page stays still.
+        const block = control?.closest("label, fieldset") || control;
+        const box = block?.getBoundingClientRect();
+        if (box && (box.top < 96 || box.bottom > window.innerHeight)) {
+          block.scrollIntoView({ block: "center" });
+        }
+        return;
+      }
+      await sendSignup();
+    },
+    [missing, sendSignup, splitSteps, step, submitState.status],
   );
   const backToContact = React.useCallback(() => {
     setSubmitState(WAITLIST_IDLE);
@@ -3625,6 +3973,51 @@ function WaitlistPage() {
     : !form.city_slug
       ? 0
       : 1 + (emailReady ? 1 : 0) + (emailReady && form.age_band && form.gender && form.seeking ? 1 : 0);
+
+  // Look F asks one question at a time as a chat; same fields, same sending.
+  if (look === "f") {
+    return (
+      <main className={`page waitlist-page look-f${joined ? " is-joined" : ""}`}>
+        <section className="section waitlist-section convo-section">
+          <WaitlistConversation
+            emailError={fieldError("email")}
+            form={form}
+            joined={joined}
+            missing={missing}
+            onAnother={signUpAnother}
+            onSend={sendSignup}
+            submitting={submitState.status === "submitting"}
+            updateField={updateField}
+          >
+            <label aria-hidden="true" className="contact-honeypot">
+              Website
+              <input
+                autoComplete="off"
+                name="website"
+                onChange={updateField}
+                tabIndex={-1}
+                value={form.website}
+              />
+            </label>
+            <TurnstileWidget
+              action="waitlist_form"
+              onStatusChange={updateTurnstileStatus}
+              onToken={updateTurnstileToken}
+              ref={turnstileRef}
+            />
+            {["unavailable", "error", "expired"].includes(turnstileStatus) ? (
+              <p className="form-feedback error">Security verification is unavailable. Try again later.</p>
+            ) : null}
+            {submitState.status === "error" && !submitState.errorField ? (
+              <p className="form-feedback error" role="alert">
+                {submitState.errorMessage}
+              </p>
+            ) : null}
+          </WaitlistConversation>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main
