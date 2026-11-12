@@ -3052,7 +3052,7 @@ function WaitlistPage() {
   const params = React.useMemo(() => new URLSearchParams(window.location.search), []);
   const rawCity = params.get("city") || "";
   const sourceTag = channelSourceTag(params.get("src"));
-  // The city's look from waitlist-cities.json (default C); `?look=` overrides for reviews.
+  // The city's look from waitlist-cities.json (default A); `?look=` overrides for reviews.
   const look = waitlistLookFor({
     requested: params.get("look"),
     citySlug: rawCity.trim().toLowerCase(),

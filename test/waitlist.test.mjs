@@ -355,15 +355,15 @@ test("the route config matches the Worker path", () => {
   assert.equal(config.path, "/api/waitlist");
 });
 
-test("each city names a known look; the page picks the city's look, ?look= overrides, default C", () => {
+test("each city names a known look; the page picks the city's look, ?look= overrides, default A", () => {
   for (const city of cities) {
     if (city.look !== undefined) assert.ok(WAITLIST_LOOK_IDS.includes(city.look), city.slug);
   }
-  assert.equal(WAITLIST_DEFAULT_LOOK, "c");
-  assert.equal(waitlistLookFor({}), "c");
-  assert.equal(waitlistLookFor({ citySlug: "missoula-mt" }), findWaitlistCity("missoula-mt").look);
-  assert.equal(waitlistLookFor({ citySlug: "other" }), "c");
-  assert.equal(waitlistLookFor({ citySlug: "nowhere" }), "c");
-  assert.equal(waitlistLookFor({ requested: "A", citySlug: "missoula-mt" }), "a");
-  assert.equal(waitlistLookFor({ requested: "zz", citySlug: "missoula-mt" }), "c");
+  assert.equal(WAITLIST_DEFAULT_LOOK, "a");
+  assert.equal(waitlistLookFor({}), "a");
+  assert.equal(waitlistLookFor({ citySlug: "missoula-mt" }), findWaitlistCity("missoula-mt").look ?? "a");
+  assert.equal(waitlistLookFor({ citySlug: "other" }), "a");
+  assert.equal(waitlistLookFor({ citySlug: "nowhere" }), "a");
+  assert.equal(waitlistLookFor({ requested: "C", citySlug: "missoula-mt" }), "c");
+  assert.equal(waitlistLookFor({ requested: "zz", citySlug: "nowhere" }), "a");
 });

@@ -5,12 +5,12 @@ import cities from "./data/waitlist-cities.json" with { type: "json" };
 
 export const WAITLIST_CITIES = cities;
 
-// Page looks (#520). The owner picked C as the main look and keeps A for a
-// second market: each city in waitlist-cities.json names its look ("look": "a"
-// or "c"); a city without one, or no city, gets the default. `?look=` overrides
-// for tests and reviews only.
+// Page looks (#520). The owner picked A (photo hero) as the main look and keeps
+// C (editorial) for a like-for-like comparison: a city in waitlist-cities.json
+// may name its look ("look": "a" or "c"); a city without one, or no city, gets
+// the default A. `?look=` overrides for tests and reviews only.
 export const WAITLIST_LOOK_IDS = ["a", "b", "c"];
-export const WAITLIST_DEFAULT_LOOK = "c";
+export const WAITLIST_DEFAULT_LOOK = "a";
 export function waitlistLookFor({ requested, citySlug } = {}) {
   const asked = String(requested ?? "").toLowerCase();
   if (WAITLIST_LOOK_IDS.includes(asked)) return asked;
