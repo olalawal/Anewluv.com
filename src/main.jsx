@@ -3116,7 +3116,15 @@ function WaitlistPage() {
         setSubmitState({ ...WAITLIST_IDLE, status: "error", errorMessage: message, errorField: field });
         // A chip group comes back as a list of radios: focus its first chip.
         const target = formRef.current?.elements.namedItem(field);
-        (target?.tagName ? target : target?.[0])?.focus();
+        const control = target?.tagName ? target : target?.[0];
+        control?.focus({ preventScroll: true });
+        // If the whole field (its label line holds the message) is hidden or under the
+        // sticky header, centre it; otherwise the page stays still.
+        const block = control?.closest("label, fieldset") || control;
+        const box = block?.getBoundingClientRect();
+        if (box && (box.top < 96 || box.bottom > window.innerHeight)) {
+          block.scrollIntoView({ block: "center" });
+        }
         return;
       }
       if (!turnstileToken) {
