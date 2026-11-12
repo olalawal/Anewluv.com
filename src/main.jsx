@@ -3061,6 +3061,9 @@ function WaitlistPage() {
   const presetCity = findWaitlistCity(rawCity.trim().toLowerCase())?.slug || "";
   const turnstileRef = React.useRef(null);
   const formRef = React.useRef(null);
+  const joinRef = React.useRef(null);
+  // Phones: a bar with Join shows while the form's own Join is below the screen.
+  const [joinBelow, setJoinBelow] = React.useState(false);
   const [form, setForm] = React.useState({
     city_slug: presetCity,
     email: "",
@@ -3173,6 +3176,21 @@ function WaitlistPage() {
   );
 
   const signUpAnother = React.useCallback(() => setSubmitState(WAITLIST_IDLE), []);
+
+  const formShown = submitState.status !== "success";
+  React.useEffect(() => {
+    const button = joinRef.current;
+    if (!formShown || !button || typeof IntersectionObserver === "undefined") {
+      setJoinBelow(false);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      // Only while Join is below the screen; once passed (scrolled above), no bar.
+      setJoinBelow(!entry.isIntersecting && entry.boundingClientRect.top > 0);
+    });
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [formShown]);
   const fieldHasError = (name) => submitState.status === "error" && submitState.errorField === name;
   const invalid = (name) => (fieldHasError(name) ? true : undefined);
   const describedBy = (name) => (fieldHasError(name) ? `waitlist-error-${name}` : undefined);
@@ -3251,7 +3269,13 @@ function WaitlistPage() {
               onAnother={signUpAnother}
             />
           ) : (
-            <form className="waitlist-form" noValidate onSubmit={handleSubmit} ref={formRef}>
+            <form
+              className="waitlist-form"
+              id="waitlist-form"
+              noValidate
+              onSubmit={handleSubmit}
+              ref={formRef}
+            >
               <ChoiceChips
                 className="is-city"
                 error={fieldError("city_slug")}
@@ -3349,8 +3373,15 @@ function WaitlistPage() {
                   {submitState.errorMessage}
                 </p>
               ) : null}
-              <button aria-busy={submitState.status === "submitting"} type="submit">
-                {submitState.status === "submitting" ? "Joining..." : "Join the waitlist"}
+              <button aria-busy={submitState.status === "submitting"} ref={joinRef} type="submit">
+                {submitState.status === "submitting" ? (
+                  <>
+                    <span aria-hidden="true" className="waitlist-spinner" />
+                    Joining...
+                  </>
+                ) : (
+                  "Join the waitlist"
+                )}
               </button>
               <p className="form-note">
                 Free to join. One email when your city opens; no spam, no sharing.{" "}
@@ -3375,6 +3406,16 @@ function WaitlistPage() {
           </ul>
         </div>
       </section>
+      {/* Phones only (CSS): a shortcut to the form's own Join while that button is
+          below the screen. Hidden from assistive tech and the tab order, where the
+          real button is the one to use. */}
+      {joined ? null : (
+        <div aria-hidden="true" className={`waitlist-stickybar${joinBelow ? " is-shown" : ""}`}>
+          <button form="waitlist-form" tabIndex={-1} type="submit">
+            Join the waitlist
+          </button>
+        </div>
+      )}
     </main>
   );
 }

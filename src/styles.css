@@ -7186,7 +7186,7 @@ body:has(.look-a) {
   background: #fff;
   color: #1f1722;
   white-space: nowrap;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  transition: border-color 160ms ease;
 }
 
 .waitlist-chip input:checked + span {
@@ -7289,12 +7289,6 @@ html[data-theme="dark"] .waitlist-chip span {
   .waitlist-chips.is-city .waitlist-chip {
     flex: 0 0 auto;
   }
-}
-
-/* Copied: plum for 2 s so it reads as a new state, then back to Copy link. */
-.waitlist-page .waitlist-share-row button.is-copied {
-  background: #5a1f4a;
-  color: #fff;
 }
 
 /* Success: the tick pops once. */
@@ -7495,5 +7489,230 @@ html[data-theme="dark"] .look-c .waitlist-card .form-note {
       "card"
       "photo"
       "points";
+  }
+}
+
+/* ---- r9 (#520): errors sit on their label's line (no overlap, nothing moves); phone
+   labels above the chips and 44px chips; a phone Join bar while Join is off screen;
+   C photo without a frame and taller on phones; Join keeps its colour on hover. ---- */
+.waitlist-card .waitlist-field-error {
+  top: 0;
+  right: 0;
+  left: auto;
+  max-width: 70%;
+  font-size: 13px;
+  line-height: 20px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.waitlist-chips > .waitlist-field-error {
+  top: -1px;
+}
+
+.waitlist-card .checkbox-row .waitlist-field-error {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@media (min-width: 601px) {
+  /* Inline labels have no line of their own: the message takes a line above the row. */
+  .waitlist-chip-stack .waitlist-chips:has(> .waitlist-field-error) {
+    padding-top: 22px;
+  }
+
+  .waitlist-chip-stack .waitlist-field-error {
+    left: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .waitlist-chip-stack .waitlist-chips legend {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .waitlist-chip-stack .waitlist-chip-row {
+    clear: both;
+    margin-left: 0;
+  }
+
+  .waitlist-chip-stack .waitlist-field-error {
+    left: auto;
+  }
+
+  .waitlist-chips.is-city .waitlist-chip span,
+  .waitlist-chip-stack .waitlist-chip span {
+    min-height: 44px;
+  }
+
+  .waitlist-chip-stack {
+    gap: 14px;
+  }
+}
+
+@media (hover: hover) {
+  .waitlist-page .waitlist-card form button[type="submit"]:hover {
+    background: var(--rose);
+    filter: brightness(0.95);
+  }
+
+  .look-c .waitlist-card form button[type="submit"]:hover {
+    background: var(--rose);
+  }
+}
+
+.waitlist-card form button[aria-busy="true"] {
+  opacity: 0.8;
+}
+
+.waitlist-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  vertical-align: -3px;
+  animation: waitlistSpin 700ms linear infinite;
+}
+
+@keyframes waitlistSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waitlist-spinner {
+    animation-duration: 2s;
+  }
+}
+
+/* Phone Join bar. */
+.waitlist-stickybar {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .waitlist-stickybar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: block;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(31, 23, 34, 0.12);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 -8px 24px rgba(31, 23, 34, 0.1);
+    transform: translateY(110%);
+    transition: transform 220ms ease;
+    pointer-events: none;
+  }
+
+  .waitlist-stickybar.is-shown {
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .waitlist-stickybar button {
+    width: 100%;
+    min-height: 52px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--rose);
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  body:has(.look-c) .waitlist-stickybar {
+    background: rgba(251, 243, 234, 0.97);
+  }
+
+  body:has(.look-c) .waitlist-stickybar button {
+    border-radius: 4px;
+  }
+
+  html[data-theme="dark"] .waitlist-stickybar {
+    background: rgba(28, 20, 23, 0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .waitlist-stickybar {
+    transition: none;
+  }
+}
+
+/* C photo: no hard frame; taller band on phones. */
+.look-c .waitlist-section .waitlist-photo img {
+  border: 0;
+  border-radius: 4px;
+}
+
+@media (max-width: 600px) {
+  .look-c .waitlist-section .waitlist-photo img {
+    height: 200px;
+    object-position: 50% 40%;
+  }
+}
+
+/* After a sign-up: no empty band under the card. */
+.look-c.is-joined .waitlist-points,
+.look-a.is-joined .waitlist-points {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .look-c.is-joined .waitlist-section,
+  .look-a.is-joined .waitlist-section {
+    padding-bottom: 24px;
+  }
+}
+
+@media (min-width: 981px) {
+  .look-c.is-joined .waitlist-section {
+    padding-bottom: 48px;
+  }
+
+  /* A: a 300px feather whose edge falls behind the form card. */
+  .look-a .waitlist-section .waitlist-hero-photo {
+    width: calc(100% - 300px);
+    -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent 100%),
+      linear-gradient(180deg, #000 45%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 70%, transparent 100%),
+      linear-gradient(180deg, #000 45%, transparent 100%);
+  }
+
+  .look-a .waitlist-pin {
+    font-size: 14px;
+  }
+
+  .look-a .waitlist-points li {
+    color: rgba(255, 248, 251, 0.9);
+  }
+}
+
+@media (max-width: 600px) {
+  .look-a .waitlist-section::before {
+    background: linear-gradient(0deg, rgba(24, 10, 20, 0.92) 0%, rgba(24, 10, 20, 0.6) 40%, rgba(24, 10, 20, 0) 70%);
+  }
+
+  .look-a .waitlist-card input:not([type="checkbox"]):not([type="radio"]) {
+    border: 1.5px solid #b9a3b0;
+  }
+}
+
+@media (max-width: 600px) {
+  .look-c .waitlist-section .waitlist-photo {
+    height: auto;
   }
 }
