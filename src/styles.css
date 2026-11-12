@@ -8759,3 +8759,26 @@ html[data-theme="dark"] .waitlist-page.look-c .waitlist-city-line {
     font-size: 18px;
   }
 }
+
+/* ---- C r18p (#520): look C phones get the same website header as A r18p
+   (replaces the cream bar on phones and tablets; desktop unchanged). ---- */
+@media (max-width: 980px) {
+  body:has(.look-c) .site-header.slim {
+    border-bottom-color: var(--line);
+    background: var(--header-bg);
+    min-height: 65px;
+  }
+
+  html[data-theme="dark"] body:has(.look-c) .site-header.slim {
+    background: var(--header-bg);
+  }
+
+  body:has(.look-c) .site-header.slim .brand-mark {
+    width: 38px;
+    height: 34px;
+  }
+
+  body:has(.look-c) .site-header.slim .brand span {
+    font-size: 18px;
+  }
+}
