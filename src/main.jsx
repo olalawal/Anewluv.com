@@ -95,6 +95,17 @@ const lifestyleImages = {
   park: "/assets/dating-park-friends.png",
 };
 
+// The same photos as WebP, at full width (1672 px) and a phone width (780 px), for srcset.
+const photoSet = (name) => ({
+  src: `/assets/${name}-1920.webp`,
+  srcSet: `/assets/${name}-780.webp 780w, /assets/${name}-1920.webp 1672w`,
+});
+const webpImages = {
+  cafe: photoSet("dating-cafe-phone"),
+  friends: photoSet("dating-friends-phones"),
+  park: photoSet("dating-park-friends"),
+};
+
 const featureCards = [
   ["Profile detail previews", "Photos, prompts, location context, interests, and compatibility signals make each profile feel easier to read."],
   ["Discover controls", "Filters, boosts, visibility tools, and premium discovery settings help members shape who they see."],
@@ -3668,7 +3679,8 @@ function WaitlistConversation({
           className="convo-hero-photo"
           decoding="async"
           fetchpriority="high"
-          src="/assets/dating-friends-phones-1920.webp"
+          sizes="(max-width: 980px) 100vw, 50vw"
+          {...webpImages.friends}
         />
         <div className="convo-hero-words">
           <p className="convo-eyebrow">{cityName ? `Anewluv waitlist · ${cityName}` : "Anewluv waitlist"}</p>
@@ -3843,6 +3855,12 @@ function WaitlistPage() {
   // Look D layout variants for the board review (?v=1 light page, 2 light city band,
   // 3 light sheet under a bright photo); 2 when none is asked.
   const boldVariant = ["1", "2", "3"].includes(params.get("v")) ? params.get("v") : "3";
+  // Candidates A r15w / C r17w (?photos=w): the same photo as WebP with a phone size.
+  // `sizes` is the drawn width (cover overflows the box): A phone 117vw, C desktop 1289 px.
+  // The approved defaults keep their PNG until the owner promotes the candidate.
+  const webpPhotos = params.get("photos") === "w";
+  const parkPhoto = webpPhotos ? { ...webpImages.park, sizes: "(max-width: 980px) 120vw, 1100px" } : { src: lifestyleImages.park };
+  const cafePhoto = webpPhotos ? { ...webpImages.cafe, sizes: "(max-width: 980px) 92vw, 1300px" } : { src: lifestyleImages.cafe };
   const presetCity = findWaitlistCity(rawCity.trim().toLowerCase())?.slug || "";
   const turnstileRef = React.useRef(null);
   const formRef = React.useRef(null);
@@ -4126,14 +4144,14 @@ function WaitlistPage() {
               aria-hidden="true"
               className="waitlist-hero-backdrop"
               decoding="async"
-              src={lifestyleImages.park}
+              {...parkPhoto}
             />
             <img
               alt=""
               className="waitlist-hero-photo"
               decoding="async"
               fetchpriority="high"
-              src={lifestyleImages.park}
+              {...parkPhoto}
             />
           </>
         ) : null}
@@ -4143,7 +4161,8 @@ function WaitlistPage() {
             className="waitlist-bold-photo"
             decoding="async"
             fetchpriority="high"
-            src="/assets/dating-friends-phones-1920.webp"
+            sizes="100vw"
+            {...webpImages.friends}
           />
         ) : null}
         {look === "b" ? (
@@ -4204,7 +4223,7 @@ function WaitlistPage() {
               alt="Two people smiling at a phone together in a cafe"
               decoding="async"
               fetchpriority="high"
-              src={lifestyleImages.cafe}
+              {...cafePhoto}
             />
           </figure>
         ) : null}
